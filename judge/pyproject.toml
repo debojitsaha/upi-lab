@@ -20,6 +20,7 @@ dependencies = [
 [project.optional-dependencies]
 openai = ["langchain", "langchain-openai"]
 anthropic = ["langchain", "langchain-anthropic"]
+ollama = ["langchain", "langchain-ollama"]
 langfuse = ["langfuse"]
 
 [dependency-groups]

@@ -8,7 +8,7 @@ def make_model() -> BaseChatModel:
     name = os.environ.get("UPIJUDGE_MODEL")
     if not name:
         raise ValueError("UPIJUDGE_MODEL is not set; give a provider:model string such as openai:gpt-4.1-mini")
-    # lazy: `langchain` and the provider package come with the openai or anthropic extra
+    # lazy: `langchain` and the provider package come with the openai, anthropic or ollama extra
     from langchain.chat_models import init_chat_model
 
     return init_chat_model(name, temperature=0)

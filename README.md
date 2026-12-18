@@ -239,12 +239,12 @@ If either check fails, or the SQL was refused, the reasons go back to **answer**
 
 | Variable | Required | Example |
 |---|---|---|
-| `UPIJUDGE_MODEL` | yes | `openai:gpt-4.1-mini`, `anthropic:claude-…` |
+| `UPIJUDGE_MODEL` | yes | `openai:gpt-4.1-mini`, `anthropic:claude-…`, `ollama:qwen2.5:7b` |
 | `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` | for that provider | |
 | `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` | no | turns on Langfuse tracing |
 | `LANGFUSE_HOST` | no | defaults to Langfuse cloud |
 
-The model string goes to LangChain's `init_chat_model` with `temperature=0`. Install the matching extra: `.[openai]`, `.[anthropic]`, and `.[langfuse]` for tracing.
+The model string goes to LangChain's `init_chat_model` with `temperature=0`. Install the matching extra: `.[openai]`, `.[anthropic]` or `.[ollama]` (local, no key; needs [Ollama](https://ollama.com) running with the model pulled), and `.[langfuse]` for tracing.
 
 ```bash
 cd judge
