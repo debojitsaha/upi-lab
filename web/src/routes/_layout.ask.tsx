@@ -4,9 +4,11 @@ import { createFileRoute } from '@tanstack/react-router'
 
 import { Button } from '@/components/ui/button'
 import { Answer } from '@/components/answer'
+import { KeyPanel } from '@/components/key'
 
 import { useAskMutation } from '@/hooks/ask'
-import { AskRequestSchema } from '@/schema/ask'
+import { useKeyStore } from '@/stores/key'
+import { type JudgeStep, AskRequestSchema } from '@/schema/ask'
 import { mQuestions } from '@/lib/data'
 import { pickExamples } from '@/lib/ledger'
 
@@ -16,9 +18,16 @@ export const Route = createFileRoute('/_layout/ask')({
 
 const mExamples = pickExamples(mQuestions, 6)
 
+const mStepLabels: Record<JudgeStep, string> = {
+  writing: 'Writing SQL…',
+  checking: 'Checking…',
+}
+
 function AskRoute() {
   const [question, setQuestion] = useState('')
-  const askMutation = useAskMutation()
+  const { askMutation, step } = useAskMutation()
+  const hasKey = useKeyStore((state) => state.apiKey.trim().length > 0)
+  const blocked = askMutation.isPending || !hasKey
 
   const ask = (text: string) => {
     const parsed = AskRequestSchema.safeParse({ question: text })
@@ -39,6 +48,7 @@ function AskRoute() {
   return (
     <div className="flex flex-col gap-4">
       <h1 className="text-xl font-semibold">Ask the ledger</h1>
+      <KeyPanel />
       <form onSubmit={handleSubmit} className="flex flex-col gap-3 rounded-xl border border-zinc-200 bg-white p-4">
         <textarea
           value={question}
@@ -54,7 +64,7 @@ function AskRoute() {
               variant="outline"
               size="sm"
               className="h-auto py-1.5 text-left font-normal"
-              disabled={askMutation.isPending}
+              disabled={blocked}
               onClick={() => handleExample(example.question)}
             >
               {example.question}
@@ -62,21 +72,16 @@ function AskRoute() {
           ))}
         </div>
         <div className="flex justify-end">
-          <Button type="submit" disabled={askMutation.isPending || question.trim().length === 0}>
+          <Button type="submit" disabled={blocked || question.trim().length === 0}>
             <PaperPlaneRightIcon className="size-4" />
-            {askMutation.isPending ? 'Asking…' : 'Ask'}
+            {askMutation.isPending ? mStepLabels[step] : 'Ask'}
           </Button>
         </div>
       </form>
       {askMutation.isError ? (
         <div className="flex gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
           <WarningIcon className="mt-0.5 size-4 shrink-0" />
-          <div className="flex flex-col gap-1">
-            <p>{askMutation.error.message}</p>
-            <p className="text-rose-700">
-              Start the judge: <code className="font-mono">cd judge &amp;&amp; python -m upijudge.api</code>
-            </p>
-          </div>
+          <p>{askMutation.error.message}</p>
         </div>
       ) : null}
       {askMutation.isSuccess ? <Answer data={askMutation.data} /> : null}

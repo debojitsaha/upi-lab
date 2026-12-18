@@ -18,7 +18,7 @@ Every total, budget and AI answer an app shows is built on its guess about these
 | [`parse/`](parse) | `upiparse`: narration → one typed record, for 12 banks | Python 3.12+ | 98 |
 | [`evals/`](evals) | `upievals`: synthetic ledger with traps, 51 money questions, scorer, baseline tagger | Python 3.12+ | 357 |
 | [`judge/`](judge) | `upijudge`: LangGraph answer agent with a judge that verifies every number, FastAPI `POST /ask` | Python 3.12+ | 16 |
-| [`web/`](web) | Ledger, ask and export pages | TypeScript, React 19 | 22 |
+| [`web/`](web) | Ledger, ask and export pages; the judge also runs in the browser with your own key | TypeScript, React 19 | 102 |
 
 ```text
 upi-lab/
@@ -304,7 +304,7 @@ Ledger, ask and export pages for the eval data.
 | Page | Route | What it does |
 |---|---|---|
 | Ledger | `/` | Filter by month, category, bank, direction and text (narration, merchant, person). Spending totals per category, then the table with signed ₹ amounts in Indian digit grouping and a badge on trap rows |
-| Ask | `/ask` | A question (or one of the example questions) goes to the judge. Shows the answer, a verified / not-verified badge, the SQL, the judge's reasons and the attempt count |
+| Ask | `/ask` | Paste your own OpenAI or Anthropic key, then ask a question (or pick an example). The judge runs in the browser and shows the answer, a verified / not-verified badge, the SQL, the judge's reasons and the attempt count |
 | Export | `/export` | CSV or JSON of exactly the filtered rows, built in the browser, named `upi-lab-<month or all>.<csv\|json>` |
 
 CSV format: UTF-8 with BOM (so Excel shows ₹ and names correctly), CRLF line endings, columns `date,amount,direction,bank,merchant,person,category,narration`, debits as negative amounts, RFC 4180 quoting. JSON is the filtered rows as they are in the ledger.
@@ -312,7 +312,9 @@ CSV format: UTF-8 with BOM (so Excel shows ₹ and names correctly), CRLF line e
 ### How it's wired
 
 - The ledger and questions are imported at build time from `evals/data` through the `@data` alias (`?raw`) and validated with Zod. There's no backend for the ledger, so Ledger and Export work without the judge running.
-- The Ask page calls `/api/ask`. The Vite dev server proxies `/api` to `http://127.0.0.1:8000` and strips the prefix. If the judge isn't running, the page says how to start it.
+- The Ask page runs a TypeScript port of `upijudge` in the browser: LangGraph.js with the same prompts, nodes, retry and abstain rules, and sql.js (SQLite in wasm) with the same read-only guard. The judge code, the provider SDKs and the wasm load only on the first question.
+- The visitor's key lives in a Zustand store in memory only (no storage, never logged) and goes only to the provider they picked. Default models: `gpt-4.1-mini` and `claude-haiku-4-5`, editable on the page.
+- The Python judge and its `POST /ask` API are unchanged and still the reference.
 - One Zustand store (with immer) holds the filters, shared by Ledger and Export.
 
 ### Stack
@@ -322,12 +324,12 @@ React 19, Vite, TypeScript (strict), TanStack Router (file routes, `_layout` she
 ```text
 web/src/
 ├── routes/      __root, _layout (shell + nav), _layout.index, _layout.ask, _layout.export
-├── components/  ui/ (badge, button, input, select), filters, totals, ledger, answer
-├── hooks/       ask (TanStack Query mutation)
-├── apis/        ask (fetch + Zod parse)
-├── stores/      filters (Zustand + immer)
+├── components/  ui/ (badge, button, input, select), filters, totals, ledger, answer, key
+├── hooks/       ask (TanStack Query mutation running the browser judge)
+├── stores/      filters, key (Zustand + immer; key is memory only)
 ├── schema/      ledger, ask (Zod; all data types are z.infer)
-└── lib/         data (?raw imports), ledger (filters, totals, ₹ format), export (CSV/JSON, download)
+├── constants/   provider (labels, default models)
+└── lib/         data (?raw imports), ledger, export, judge (graph), sql (sql.js + guard), check (grounding), model (OpenAI / Anthropic)
 ```
 
 ```bash
@@ -346,7 +348,7 @@ npm run build      # typecheck + production build to dist/
 | parse | `pytest -q` | 98 | Every bank layout field by field, detection, ambiguity, every refusal path |
 | evals | `pytest -q` | 357 | The generator is deterministic, every narration parses back as its own bank, every answer matches its SQL, ledger shape and trap share, scorer math |
 | judge | `pytest -q` | 16 | Pass on first try, a made-up number caught and fixed on retry, abstain after two disagreements, refused SQL as a judge fail, question numbers ignored by grounding, API envelope on pass, abstain and bad body, model and Langfuse config. Uses a scripted fake chat model, no network |
-| web | `npm test` | 22 | CSV escaping, BOM, signed amounts, JSON, file names, every filter, category totals, ₹ formatting, data parsing |
+| web | `npm test` | 102 | CSV escaping, BOM, signed amounts, JSON, file names, every filter, category totals, ₹ formatting, data parsing; the browser judge's SQL guard, grounding, retry and abstain paths, and all 51 eval queries run through sql.js |
 
 ---
 
