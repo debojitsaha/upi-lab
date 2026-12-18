@@ -1,0 +1,32 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "upijudge"
+version = "0.1.0"
+description = "Money-question agent with a judge that verifies every number before the answer goes out"
+requires-python = ">=3.12"
+dependencies = [
+    "pydantic>=2",
+    "langgraph",
+    "langchain-core",
+    "fastapi",
+    "uvicorn",
+    "upiparse @ {root:parent:uri}/parse",
+    "upievals @ {root:parent:uri}/evals",
+]
+
+[project.optional-dependencies]
+openai = ["langchain", "langchain-openai"]
+anthropic = ["langchain", "langchain-anthropic"]
+langfuse = ["langfuse"]
+
+[dependency-groups]
+dev = ["pytest", "httpx"]
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/upijudge"]
