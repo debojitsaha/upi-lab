@@ -11,7 +11,11 @@ def make_model() -> BaseChatModel:
     # lazy: `langchain` and the provider package come with the openai, anthropic or ollama extra
     from langchain.chat_models import init_chat_model
 
-    return init_chat_model(name, temperature=0)
+    temperature = float(os.environ.get("UPIJUDGE_TEMPERATURE", "0"))
+    if name.startswith("ollama:"):
+        # local thinking models can spend the whole context window reasoning; answer directly
+        return init_chat_model(name, temperature=temperature, reasoning=False)
+    return init_chat_model(name, temperature=temperature)
 
 
 def run_config() -> RunnableConfig:

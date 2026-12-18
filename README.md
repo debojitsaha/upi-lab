@@ -240,11 +240,12 @@ If either check fails, or the SQL was refused, the reasons go back to **answer**
 | Variable | Required | Example |
 |---|---|---|
 | `UPIJUDGE_MODEL` | yes | `openai:gpt-4.1-mini`, `anthropic:claude-…`, `ollama:qwen2.5:7b` |
+| `UPIJUDGE_TEMPERATURE` | no | defaults to `0` |
 | `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` | for that provider | |
 | `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` | no | turns on Langfuse tracing |
 | `LANGFUSE_HOST` | no | defaults to Langfuse cloud |
 
-The model string goes to LangChain's `init_chat_model` with `temperature=0`. Install the matching extra: `.[openai]`, `.[anthropic]` or `.[ollama]` (local, no key; needs [Ollama](https://ollama.com) running with the model pulled), and `.[langfuse]` for tracing.
+The model string goes to LangChain's `init_chat_model` with `temperature=0` unless `UPIJUDGE_TEMPERATURE` says otherwise. For `ollama:` models thinking is turned off, because a thinking model can use up its whole context window before it answers. Install the matching extra: `.[openai]`, `.[anthropic]` or `.[ollama]` (local, no key; needs [Ollama](https://ollama.com) running with the model pulled), and `.[langfuse]` for tracing.
 
 ```bash
 cd judge
@@ -258,12 +259,14 @@ python -m upijudge.api            # FastAPI on http://127.0.0.1:8000
 
 The two `run` commands score all 51 questions; the difference between them is the judge's effect.
 
-Results with a real model: **not run yet.**
+Results with `ollama:qwen3.5:9b` (thinking off, `UPIJUDGE_TEMPERATURE=0.7`) on an RTX 5060 Laptop GPU, one run each:
 
-| | Accuracy | Answered | Abstained |
-|---|---|---|---|
-| Answer only | – | – | 0 |
-| With judge | – | – | – |
+| | Accuracy | Answered | Abstained | Correct of answered |
+|---|---|---|---|---|
+| Answer only | 56.9% | 49/51 | 2 | 59.2% |
+| With judge | 49.0% | 26/51 | 25 | 96.2% |
+
+The judge gives up 4 correct answers and in exchange removes 19 of the 20 wrong ones. A small local model fails verification often, so it abstains on about half the questions; a stronger model should answer more of them.
 
 ### HTTP API
 
