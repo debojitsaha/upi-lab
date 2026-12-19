@@ -148,7 +148,7 @@ type ChartsProps = {
 
 export const SpendCharts = ({ rows, month }: ChartsProps) =>
   rows.some((row) => row.direction === 'debit') ? (
-    <section aria-label="Spend" className="grid gap-4 lg:h-112 lg:grid-cols-[3fr_2fr]">
+    <section aria-label="Spend" className="grid gap-4 lg:h-120 lg:grid-cols-[3fr_2fr]">
       <SpendCard rows={rows} month={month} />
       <CategoryDonut rows={month === 'all' ? rows : rows.filter((row) => row.date.startsWith(month))} />
     </section>
