@@ -1,0 +1,15 @@
+[project]
+name = "upi-lab"
+version = "0.1.0"
+description = "Workspace root for upiparse, upievals and upijudge"
+requires-python = ">=3.12"
+dependencies = []
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["parse", "evals", "judge"]
+
+[dependency-groups]
+dev = ["pytest", "httpx"]

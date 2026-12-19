@@ -7,14 +7,15 @@ name = "upijudge"
 version = "0.1.0"
 description = "Money-question agent with a judge that verifies every number before the answer goes out"
 requires-python = ">=3.12"
+license = "MIT"
 dependencies = [
     "pydantic>=2",
     "langgraph",
     "langchain-core",
     "fastapi",
     "uvicorn",
-    "upiparse @ {root:parent:uri}/parse",
-    "upievals @ {root:parent:uri}/evals",
+    "upiparse",
+    "upievals",
 ]
 
 [project.optional-dependencies]
@@ -26,8 +27,9 @@ langfuse = ["langfuse"]
 [dependency-groups]
 dev = ["pytest", "httpx"]
 
-[tool.hatch.metadata]
-allow-direct-references = true
-
 [tool.hatch.build.targets.wheel]
 packages = ["src/upijudge"]
+
+[tool.uv.sources]
+upiparse = { workspace = true }
+upievals = { workspace = true }

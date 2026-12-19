@@ -7,13 +7,14 @@ name = "upievals"
 version = "0.1.0"
 description = "Eval set for Indian personal-finance AI features: a UPI transaction tagger and a money-question agent"
 requires-python = ">=3.12"
-dependencies = ["pydantic>=2", "upiparse @ {root:parent:uri}/parse"]
+license = "MIT"
+dependencies = ["pydantic>=2", "upiparse"]
 
 [dependency-groups]
 dev = ["pytest"]
 
-[tool.hatch.metadata]
-allow-direct-references = true
-
 [tool.hatch.build.targets.wheel]
 packages = ["src/upievals"]
+
+[tool.uv.sources]
+upiparse = { workspace = true }
