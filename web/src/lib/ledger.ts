@@ -40,7 +40,7 @@ export const formatInr = (amount: number) => mInrFormat.format(amount)
 export const displayName = (transaction: Transaction) =>
   transaction.merchant ?? transaction.person ?? 'unknown'
 
-export const labelOf = (value: string) => value.replaceAll('_', ' ')
+export const labelOf = (value: string) => value.replaceAll('_', ' ').replace(/\bp2p\b/, 'P2P')
 
 export const filterLedger = (rows: Transaction[], filters: FilterState) => {
   const query = filters.search.trim().toLowerCase()

@@ -9,7 +9,6 @@ type LineChartProps = {
   tickEvery: number
   formatY: (value: number) => string
   tooltip: (index: number) => ReactNode
-  height?: number
 }
 
 const mPad = { top: 44, right: 8, bottom: 22, left: 44 }
@@ -37,15 +36,17 @@ const segments = (values: (number | null)[], x: (index: number) => number, y: (v
 }
 
 // first series is the main one: solid with a soft fill; the rest draw dashed behind it for comparison
-export const LineChart = ({ series, colors, xLabels, tickEvery, formatY, tooltip, height = 220 }: LineChartProps) => {
+export const LineChart = ({ series, colors, xLabels, tickEvery, formatY, tooltip }: LineChartProps) => {
   const box$ = useRef<HTMLDivElement>(null)
-  const [width, setWidth] = useState(0)
+  const [{ width, height }, setSize] = useState({ width: 0, height: 0 })
   const [active, setActive] = useState<number | null>(null)
 
   useEffect(() => {
     const box = box$.current
     if (box === null) return
-    const observer = new ResizeObserver(([entry]) => setWidth(entry?.contentRect.width ?? 0))
+    const observer = new ResizeObserver(([entry]) =>
+      setSize({ width: entry?.contentRect.width ?? 0, height: entry?.contentRect.height ?? 0 }),
+    )
     observer.observe(box)
     return () => observer.disconnect()
   }, [])
@@ -67,12 +68,12 @@ export const LineChart = ({ series, colors, xLabels, tickEvery, formatY, tooltip
   const activeValue = active === null || main === undefined ? null : (main.values[active] ?? null)
 
   return (
-    <div ref={box$} className="relative w-full" style={{ height }}>
-      {width === 0 ? null : (
+    <div ref={box$} className="relative min-h-56 w-full flex-1">
+      {width === 0 || height === 0 ? null : (
         <svg
           width={width}
           height={height}
-          className="block touch-pan-y select-none"
+          className="absolute inset-0 block touch-pan-y select-none"
           onPointerMove={handlePointer}
           onPointerDown={handlePointer}
           onPointerLeave={() => setActive(null)}

@@ -18,7 +18,7 @@ export const categoryColor = (category: Category) => {
   return slot === null ? 'var(--cat-other)' : `var(--cat-${slot})`
 }
 
-export type Slice = { key: Category | 'other'; label: string; total: number; color: string }
+export type Slice = { key: Category | 'other'; total: number; color: string }
 
 // debit totals per slotted category, the rest summed into one Other slice, largest first
 export const categorySlices = (totals: { category: Category; total: number }[]): Slice[] => {
@@ -26,9 +26,9 @@ export const categorySlices = (totals: { category: Category; total: number }[]):
   let other = 0
   for (const { category, total } of totals) {
     if (categorySlot(category) === null) other += total
-    else slices.push({ key: category, label: category.replaceAll('_', ' '), total, color: categoryColor(category) })
+    else slices.push({ key: category, total, color: categoryColor(category) })
   }
   return other > 0
-    ? [...slices, { key: 'other', label: 'other', total: other, color: 'var(--cat-other)' }]
+    ? [...slices, { key: 'other', total: other, color: 'var(--cat-other)' }]
     : slices
 }

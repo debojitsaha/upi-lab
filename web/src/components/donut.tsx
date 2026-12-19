@@ -2,7 +2,7 @@ import { useState } from 'react'
 
 import { type Transaction } from '@/schema/ledger'
 import { categorySlices } from '@/lib/category'
-import { categoryTotals, formatInr, formatInrCompact } from '@/lib/ledger'
+import { categoryTotals, formatInr, formatInrCompact, labelOf } from '@/lib/ledger'
 import { cn } from '@/lib/utils'
 
 type CategoryDonutProps = {
@@ -29,7 +29,7 @@ export const CategoryDonut = ({ rows }: CategoryDonutProps) => {
       {total === 0 ? (
         <p className="py-8 text-center text-[15px] text-label-2">No spend in this view.</p>
       ) : (
-        <div className="flex flex-col items-center gap-5 sm:flex-row lg:flex-col xl:flex-row">
+        <div className="flex flex-col items-center gap-5 sm:flex-row lg:flex-col">
           <div className="relative shrink-0" style={{ width: mSize, height: mSize }}>
             <svg width={mSize} height={mSize} viewBox={`0 0 ${mSize} ${mSize}`} className="-rotate-90" aria-hidden="true">
               {slices.map((slice) => {
@@ -56,22 +56,25 @@ export const CategoryDonut = ({ rows }: CategoryDonutProps) => {
               })}
             </svg>
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-              <span className="text-[12px] text-label-2 capitalize">{focused === undefined ? 'Total' : focused.label}</span>
+              <span className="text-[12px] text-label-2 capitalize">{focused === undefined ? 'Total' : labelOf(focused.key)}</span>
               <span className="text-[17px] font-semibold tabular-nums">{formatInrCompact(focused?.total ?? total)}</span>
             </div>
           </div>
-          <ul className="flex w-full min-w-0 flex-col gap-1">
+          <ul className="grid w-full min-w-0 grid-cols-2 gap-x-3 gap-y-1">
             {slices.map((slice) => (
               <li
                 key={slice.key}
                 onPointerEnter={() => setActive(slice.key)}
                 onPointerLeave={() => setActive(null)}
-                className={cn('flex items-center gap-2 rounded-lg px-2 py-1 text-[13px]', active === slice.key ? 'bg-fill' : '')}
+                className={cn('flex min-w-0 items-start gap-2 rounded-lg px-2 py-1', active === slice.key ? 'bg-fill' : '')}
               >
-                <span className="size-2.5 shrink-0 rounded-full" style={{ background: slice.color }} />
-                <span className="min-w-0 flex-1 truncate capitalize">{slice.label}</span>
-                <span className="text-label-2 tabular-nums">{Math.round((slice.total / total) * 100)}%</span>
-                <span className="w-20 text-right font-medium tabular-nums">{formatInr(slice.total)}</span>
+                <span className="mt-1.5 size-2.5 shrink-0 rounded-full" style={{ background: slice.color }} />
+                <span className="flex min-w-0 flex-col">
+                  <span className="truncate text-[13px] capitalize">{labelOf(slice.key)}</span>
+                  <span className="text-[12px] text-label-2 tabular-nums">
+                    {formatInr(slice.total)} · {Math.round((slice.total / total) * 100)}%
+                  </span>
+                </span>
               </li>
             ))}
           </ul>
@@ -82,7 +85,7 @@ export const CategoryDonut = ({ rows }: CategoryDonutProps) => {
         <tbody>
           {slices.map((slice) => (
             <tr key={slice.key}>
-              <th scope="row">{slice.label}</th>
+              <th scope="row">{labelOf(slice.key)}</th>
               <td>{formatInr(slice.total)}</td>
             </tr>
           ))}
