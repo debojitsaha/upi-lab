@@ -76,7 +76,7 @@ export const Filters = () => {
         <Input
           label="Search"
           type="search"
-          placeholder="Narration, merchant, person"
+          placeholder="Name or narration"
           value={filters.search}
           onChange={(event) => setSearch(event.target.value)}
           className="w-full pl-9"

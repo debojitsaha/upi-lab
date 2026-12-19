@@ -13,7 +13,7 @@ export const Totals = ({ rows }: TotalsProps) => {
   ) : (
     <section aria-label="Spend by category" className="flex flex-col gap-2">
       <h2 className="px-1 text-[13px] font-medium text-label-2 uppercase">Spend by category</h2>
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
+      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
         {totals.map((item) => (
           <div key={item.category} className="flex shrink-0 flex-col gap-0.5 rounded-2xl bg-surface px-4 py-3">
             <span className="text-[13px] text-label-2 capitalize">{labelOf(item.category)}</span>
