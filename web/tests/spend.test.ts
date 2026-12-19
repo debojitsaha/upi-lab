@@ -36,8 +36,9 @@ describe('spend series', () => {
     expect(lastValue(values)).toBe(175)
   })
 
-  it('sums each month of the year and leaves later months empty', () => {
+  it('sums each month of the year and leaves months outside the data empty', () => {
     const values = monthlyInYear([...rows, row('2026-09-01', 10)], '2026')
+    expect(values[7]).toBeNull()
     expect(values[8]).toBe(10)
     expect(values[9]).toBe(0)
     expect(values[10]).toBe(175)

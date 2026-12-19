@@ -29,17 +29,19 @@ export const cumulativeByDay = (rows: Transaction[], month: string, openEnded = 
   })
 }
 
-// debit total for each month of the year; months after the newest one with data stay null
+// debit total for each month of the year; months outside the span the data covers stay null
 export const monthlyInYear = (rows: Transaction[], year: string): (number | null)[] => {
   const totals = Array.from({ length: 12 }, () => 0)
+  let firstMonth = 13
   let lastMonth = 0
-  for (const row of debits(rows)) {
+  for (const row of rows) {
     if (!row.date.startsWith(year)) continue
     const month = Number(row.date.slice(5, 7))
-    totals[month - 1] = (totals[month - 1] ?? 0) + row.amount
+    firstMonth = Math.min(firstMonth, month)
     lastMonth = Math.max(lastMonth, month)
+    if (row.direction === 'debit') totals[month - 1] = (totals[month - 1] ?? 0) + row.amount
   }
-  return totals.map((value, index) => (index + 1 > lastMonth ? null : value))
+  return totals.map((value, index) => (index + 1 < firstMonth || index + 1 > lastMonth ? null : value))
 }
 
 export const hasMonth = (rows: Transaction[], month: string) => rows.some((row) => row.date.startsWith(month))
