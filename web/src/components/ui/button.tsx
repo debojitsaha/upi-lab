@@ -14,7 +14,7 @@ const mButtonVariants = cva(
       },
       size: {
         sm: 'h-8 px-3 text-[13px] font-medium',
-        md: 'h-11 px-5',
+        md: 'h-10 px-4',
       },
     },
     defaultVariants: {

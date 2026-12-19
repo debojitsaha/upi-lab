@@ -65,7 +65,7 @@ const SpendCard = ({ rows, month }: SpendCardProps) => {
       series,
       title: year,
       against: series.length > 1 ? before : null,
-      xLabels: Array.from({ length: 12 }, (_, index) => monthName(index).slice(0, 1)),
+      xLabels: Array.from({ length: 12 }, (_, index) => monthName(index)),
       tickEvery: 1,
       unit: (index: number) => monthName(index),
     }
@@ -82,7 +82,7 @@ const SpendCard = ({ rows, month }: SpendCardProps) => {
   })()
 
   return (
-    <figure className="flex min-w-0 flex-col gap-3 rounded-2xl bg-surface p-4 sm:p-5">
+    <figure className="flex min-h-0 min-w-0 flex-col gap-3 rounded-2xl bg-surface p-4 sm:p-5">
       <figcaption className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-0.5">
           <span className="text-[13px] font-medium text-label-2">Spent in {view.title}</span>
@@ -148,7 +148,7 @@ type ChartsProps = {
 
 export const SpendCharts = ({ rows, month }: ChartsProps) =>
   rows.some((row) => row.direction === 'debit') ? (
-    <section aria-label="Spend" className="grid gap-4 lg:grid-cols-[3fr_2fr]">
+    <section aria-label="Spend" className="grid gap-4 lg:h-112 lg:grid-cols-[3fr_2fr]">
       <SpendCard rows={rows} month={month} />
       <CategoryDonut rows={month === 'all' ? rows : rows.filter((row) => row.date.startsWith(month))} />
     </section>

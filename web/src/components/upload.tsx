@@ -62,6 +62,7 @@ export const UploadPanel = () => {
         <div className="flex flex-wrap items-end gap-2">
           <Select
             label="Bank"
+            className="h-9"
             value={bank}
             onChange={(event) => setBank(event.target.value === 'auto' ? 'auto' : BankSchema.parse(event.target.value))}
           >
@@ -72,14 +73,14 @@ export const UploadPanel = () => {
               </option>
             ))}
           </Select>
-          <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-[10px] bg-label px-4 text-[15px] font-medium text-canvas transition-opacity hover:opacity-85 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring">
-            <FileArrowUpIcon weight="fill" className="size-4" />
+          <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-[10px] bg-label px-3.5 text-[14px] font-medium text-canvas transition-opacity hover:opacity-85 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring">
+            <FileArrowUpIcon weight="fill" className="size-4.5" />
             Upload
             <input type="file" accept=".csv,.json,.jsonl,text/csv,application/json" onChange={handleFile} className="sr-only" />
           </label>
           {source === 'upload' ? (
-            <Button variant="outline" className="h-10 text-[15px]" onClick={handleSample}>
-              <ArrowCounterClockwiseIcon className="size-4" />
+            <Button variant="outline" className="h-9 gap-1.5 px-3.5 text-[14px]" onClick={handleSample}>
+              <ArrowCounterClockwiseIcon className="size-4.5" />
               Sample data
             </Button>
           ) : null}

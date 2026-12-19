@@ -179,7 +179,7 @@ export const Toolbar = ({ rows }: ToolbarProps) => {
             align="end"
             label={
               <span className="inline-flex items-center gap-1.5">
-                <DownloadSimpleIcon weight="bold" className="size-4" />
+                <DownloadSimpleIcon weight="bold" className="size-4.5" />
                 Export
               </span>
             }

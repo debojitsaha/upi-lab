@@ -7,9 +7,9 @@ import { useThemeStore } from '@/stores/theme'
 import { type Theme } from '@/schema/theme'
 
 const mThemeOptions = [
-  { value: 'system', label: 'System', icon: <DesktopIcon className="size-4" /> },
-  { value: 'light', label: 'Light', icon: <SunIcon className="size-4" /> },
-  { value: 'dark', label: 'Dark', icon: <MoonIcon className="size-4" /> },
+  { value: 'system', label: 'System', icon: <DesktopIcon className="size-4.5" /> },
+  { value: 'light', label: 'Light', icon: <SunIcon className="size-4.5" /> },
+  { value: 'dark', label: 'Dark', icon: <MoonIcon className="size-4.5" /> },
 ] as const satisfies readonly { value: Theme; label: string; icon: ReactNode }[]
 
 type ThemeSwitchProps = {

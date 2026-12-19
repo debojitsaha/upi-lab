@@ -58,6 +58,8 @@ export const LineChart = ({ series, colors, xLabels, tickEvery, formatY, tooltip
   const x = (index: number) => mPad.left + (count <= 1 ? innerWidth / 2 : (index / (count - 1)) * innerWidth)
   const y = (value: number) => mPad.top + innerHeight - (value / max) * innerHeight
   const main = series[0]
+  // thin the axis labels so neighbours never touch, whatever the width
+  const step = Math.max(tickEvery, Math.ceil(30 / Math.max(1, innerWidth / Math.max(1, count - 1))))
 
   const handlePointer = (event: PointerEvent<SVGSVGElement>) => {
     const left = event.currentTarget.getBoundingClientRect().left
@@ -101,7 +103,7 @@ export const LineChart = ({ series, colors, xLabels, tickEvery, formatY, tooltip
             </g>
           ))}
           {xLabels.map((label, index) =>
-            index % tickEvery === 0 || index === count - 1 ? (
+            index % step === 0 || (index === count - 1 && (count - 1) % step >= step / 2) ? (
               <text key={label} x={x(index)} y={height - 6} textAnchor="middle" className="fill-label-3 text-[11px]">
                 {label}
               </text>

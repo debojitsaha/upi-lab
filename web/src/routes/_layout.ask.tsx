@@ -80,7 +80,7 @@ function AskRoute() {
         </div>
         <div className="flex justify-end">
           <Button type="submit" disabled={blocked || question.trim().length === 0}>
-            <PaperPlaneRightIcon className="size-4" />
+            <PaperPlaneRightIcon className="size-4.5" />
             {askMutation.isPending ? mStepLabels[step] : 'Ask'}
           </Button>
         </div>
