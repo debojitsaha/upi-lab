@@ -23,9 +23,7 @@ function LayoutRoute() {
       <header className="sticky top-0 z-20 border-b border-separator bg-chrome backdrop-blur-xl backdrop-saturate-150">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           <Link to="/" className="flex items-center gap-2 text-[17px] font-semibold tracking-tight text-label">
-            <span className="grid size-7 place-items-center rounded-[8px] bg-accent text-[11px] font-bold text-accent-fg">
-              UPI
-            </span>
+            <img src="/logo.png" alt="" width={28} height={28} className="size-7 rounded-[7px]" />
             upi-lab
           </Link>
           <nav aria-label="Main" className="hidden items-center gap-0.5 rounded-[9px] bg-fill p-0.5 sm:flex">
@@ -55,7 +53,7 @@ function LayoutRoute() {
               title="View the source on GitHub"
               className="inline-flex h-9 items-center gap-1.5 rounded-full bg-fill px-3 text-[13px] font-medium text-label transition-colors hover:bg-fill-strong focus-visible:outline-2 focus-visible:outline-ring"
             >
-              <GithubLogoIcon weight="fill" className="size-4" />
+              <GithubLogoIcon weight="fill" className="size-4.5" />
               <span className="hidden md:inline">GitHub</span>
             </a>
           </div>

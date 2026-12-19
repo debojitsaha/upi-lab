@@ -1,3 +1,5 @@
+<p align="center"><img src=".github/logo.png" width="180" alt="upi-lab logo"></p>
+
 # upi-lab
 
 [![ci](https://github.com/debojitsaha/upi-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/debojitsaha/upi-lab/actions/workflows/ci.yml) [![license: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE) **Live demo: [upi-lab.netlify.app](https://upi-lab.netlify.app)**
