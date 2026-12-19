@@ -5,14 +5,14 @@ import { z } from 'zod'
 import { useKeyStore } from '@/stores/key'
 import { type AskData, type AskRequest, type JudgeStep, type KeySettings, KeySettingsSchema } from '@/schema/ask'
 import { mLedger } from '@/lib/data'
-import { mProviderLabels } from '@/constants/provider'
+import { mAppOrigin, mProviderLabels } from '@/constants/provider'
 
 const mStatusSchema = z.object({ status: z.number() })
 const mKeyPattern = /sk-[\w*.-]+/g
 
 const redact = (message: string, apiKey: string) => message.replaceAll(apiKey, '[key]').replace(mKeyPattern, '[key]')
 
-const describeError = (error: unknown, { provider, apiKey, model }: KeySettings) => {
+const describeError = (error: unknown, { provider, apiKey, model, ollamaUrl }: KeySettings) => {
   const label = mProviderLabels[provider]
   const message = redact(error instanceof Error ? error.message : String(error), apiKey)
   const status = mStatusSchema.safeParse(error)
@@ -31,6 +31,9 @@ const describeError = (error: unknown, { provider, apiKey, model }: KeySettings)
     }
   }
   if (error instanceof TypeError || (error instanceof Error && error.name.startsWith('APIConnection'))) {
+    if (provider === 'ollama') {
+      return `Could not reach Ollama at ${ollamaUrl}. Start it with OLLAMA_ORIGINS=${mAppOrigin} ollama serve, then try again.`
+    }
     return `Could not reach ${label}. Check your connection; an extension or network filter may be blocking it.`
   }
   return `The judge failed: ${message}`
@@ -43,11 +46,11 @@ export const useAskMutation = () => {
     mutationKey: ['ask'],
     mutationFn: async ({ question }: AskRequest): Promise<AskData> => {
       const settings = KeySettingsSchema.safeParse(useKeyStore.getState())
-      if (!settings.success) throw new Error('Add your API key and a model name first.')
+      if (!settings.success) throw new Error(settings.error.issues[0]?.message ?? 'Check the model settings first.')
       setStep('writing')
       try {
         const [{ ask, buildJudge }, { makeModel }] = await Promise.all([import('@/lib/judge'), import('@/lib/model')])
-        return await ask(buildJudge(makeModel(settings.data), mLedger), question, setStep)
+        return await ask(buildJudge(await makeModel(settings.data), mLedger), question, setStep)
       } catch (error) {
         throw new Error(describeError(error, settings.data))
       }

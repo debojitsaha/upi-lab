@@ -4,10 +4,11 @@ import { cn } from '@/lib/utils'
 
 type InputProps = ComponentProps<'input'> & {
   label: string
+  wrapperClassName?: string
 }
 
-export const Input = ({ label, className, ...props }: InputProps) => (
-  <label className="flex flex-col gap-1 text-[13px] font-medium text-label-2">
+export const Input = ({ label, className, wrapperClassName, ...props }: InputProps) => (
+  <label className={cn('flex flex-col gap-1 text-[13px] font-medium text-label-2', wrapperClassName)}>
     {label}
     <input
       className={cn(

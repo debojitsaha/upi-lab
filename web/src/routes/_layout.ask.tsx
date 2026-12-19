@@ -27,7 +27,7 @@ const mStepLabels: Record<JudgeStep, string> = {
 function AskRoute() {
   const [question, setQuestion] = useState('')
   const { askMutation, step } = useAskMutation()
-  const hasKey = useKeyStore((state) => state.apiKey.trim().length > 0)
+  const hasKey = useKeyStore((state) => state.provider === 'ollama' || state.apiKey.trim().length > 0)
   const blocked = askMutation.isPending || !hasKey
 
   const ask = (text: string) => {

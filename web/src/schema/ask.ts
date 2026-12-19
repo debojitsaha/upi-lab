@@ -17,13 +17,22 @@ export const AskRequestSchema = z.object({
   question: z.string().trim().min(1),
 })
 
-export const ProviderSchema = z.enum(['openai', 'anthropic'])
+export const ProviderSchema = z.enum(['openai', 'anthropic', 'ollama'])
 
-export const KeySettingsSchema = z.object({
-  provider: ProviderSchema,
-  apiKey: z.string().trim().min(1),
-  model: z.string().trim().min(1),
-})
+export const TemperatureSchema = z.number().min(0).max(2)
+
+export const KeySettingsSchema = z
+  .object({
+    provider: ProviderSchema,
+    apiKey: z.string().trim(),
+    model: z.string().trim().min(1),
+    temperature: TemperatureSchema,
+    ollamaUrl: z.url(),
+  })
+  .refine((settings) => settings.provider === 'ollama' || settings.apiKey.length > 0, {
+    message: 'Add your API key first.',
+    path: ['apiKey'],
+  })
 
 export const SqlDraftSchema = z.object({
   sql: z
