@@ -1,5 +1,7 @@
 # upi-lab
 
+[![ci](https://github.com/debojitsaha/upi-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/debojitsaha/upi-lab/actions/workflows/ci.yml) [![license: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE) **Live demo: [upi-lab.netlify.app](https://upi-lab.netlify.app)**
+
 A test-first lab for the three places where Indian personal-finance apps get money data wrong: **parsing** UPI narrations, **tagging** them with a merchant and category, and **answering** questions about them with an LLM.
 
 Banks don't tell an app who you paid. Over Account Aggregator feeds and statements they send a narration string, and its layout changes from bank to bank:
@@ -18,7 +20,7 @@ Every total, budget and AI answer an app shows is built on its guess about these
 | [`parse/`](parse) | `upiparse`: narration → one typed record, for 12 banks | Python 3.12+ | 98 |
 | [`evals/`](evals) | `upievals`: synthetic ledger with traps, 51 money questions, scorer, baseline tagger | Python 3.12+ | 357 |
 | [`judge/`](judge) | `upijudge`: LangGraph answer agent with a judge that verifies every number, FastAPI `POST /ask` | Python 3.12+ | 16 |
-| [`web/`](web) | Ledger, ask and export pages; the judge also runs in the browser with your own key | TypeScript, React 19 | 102 |
+| [`web/`](web) | Ledger with charts, ask and export pages; upload your own statement (parsed in the browser); the judge runs in the browser with your key or a local Ollama | TypeScript, React 19 | 463 |
 
 ```text
 upi-lab/
@@ -32,17 +34,22 @@ upi-lab/
 
 ## Quick start
 
-Requirements: Python 3.12+, pip 25.1+ (for `--group`), Node 22+.
+Requirements: Python 3.12+, [uv](https://docs.astral.sh/uv/) (or pip), Node 22+.
+
+The three Python packages are one uv workspace with a single `uv.lock` at the root.
 
 ```bash
 git clone https://github.com/debojitsaha/upi-lab.git && cd upi-lab
 
-# Python: one virtualenv is enough for all three packages
+# Python with uv: one environment and one lockfile for all three packages
+uv sync --all-packages --all-extras
+uv run --directory parse pytest -q
+uv run --directory evals pytest -q
+uv run --directory judge pytest -q
+
+# or with pip, in one command
 python -m venv .venv && source .venv/bin/activate
-pip install -U pip
-(cd parse && pip install -e . --group dev && pytest -q)
-(cd evals && pip install -e . --group dev && pytest -q)
-(cd judge && pip install -e '.[openai]' --group dev && pytest -q)
+pip install -e ./parse -e ./evals -e './judge[openai]' pytest httpx
 
 # score the baseline tagger
 python -m upievals.run --tagger baseline
@@ -306,19 +313,51 @@ Ledger, ask and export pages for the eval data.
 
 | Page | Route | What it does |
 |---|---|---|
-| Ledger | `/` | Filter by month, category, bank, direction and text (narration, merchant, person). Spending totals per category, then the table with signed ₹ amounts in Indian digit grouping and a badge on trap rows |
-| Ask | `/ask` | Paste your own OpenAI or Anthropic key, then ask a question (or pick an example). The judge runs in the browser and shows the answer, a verified / not-verified badge, the SQL, the judge's reasons and the attempt count |
+| Ledger | `/` | Starts on the synthetic sample. Upload your own CSV or JSON statement to swap it in (parsed in the browser, see below). Filter by month, category, bank, direction and text, see spend by month and year to year, totals per category, then the table with signed ₹ amounts and a badge on trap rows |
+| Ask | `/ask` | Pick OpenAI or Anthropic with your own key, or Ollama on your machine with no key, and set the temperature. The judge runs in the browser over whichever ledger is loaded and shows the answer, a verified / not-verified badge, the SQL, the judge's reasons and the attempt count |
 | Export | `/export` | CSV or JSON of exactly the filtered rows, built in the browser, named `upi-lab-<month or all>.<csv\|json>` |
 
 CSV format: UTF-8 with BOM (so Excel shows ₹ and names correctly), CRLF line endings, columns `date,amount,direction,bank,merchant,person,category,narration`, debits as negative amounts, RFC 4180 quoting. JSON is the filtered rows as they are in the ledger.
 
+### Upload your own statement
+
+Use the Upload button on the Ledger page. Pick your bank, or leave it on Detect.
+
+- **CSV:** a header row with a date column and a narration or description column, plus either one signed `amount` column or separate debit and credit (withdrawal and deposit) columns. Preamble lines above the header are skipped, so most bank downloads work as they are. An optional `type` or `dr/cr` column sets the direction. This app's own export reads back in too.
+- **JSON:** an array, or one object per line, of `{ "date", "narration", "amount", "direction"? }`, or full ledger rows as the Export page writes them.
+- **Dates:** `2026-09-05`, `05/09/2026`, `05-09-26` or `05 Sep 2026` (day first, as Indian banks write them).
+- Each narration goes through `web/src/lib/parse.ts`, a TypeScript port of `upiparse` that a test checks against the Python output for 341 narrations. Rows that aren't UPI, or whose bank can't be told, are skipped and counted. Categories come from the same keyword rules as the baseline tagger, so expect mistakes.
+
+### Your data stays in your browser
+
+An uploaded file is read with the browser's `File` API and parsed in this tab's memory. It isn't uploaded, stored or logged, and closing or reloading the tab forgets it. You don't have to take that on trust:
+
+1. **Watch the network.** Open DevTools → Network, clear it, then upload a file. No request leaves the page.
+2. **Go offline.** Load the page, turn off Wi-Fi (or tick Offline in DevTools), then upload. It still works, because nothing needs the network.
+3. **Read the policy the browser enforces.** `curl -sI https://upi-lab.netlify.app | grep -i content-security-policy` shows `connect-src 'self' https://api.openai.com https://api.anthropic.com http://localhost:* http://127.0.0.1:*`. The browser refuses any other destination, so the page couldn't send your file elsewhere even if it tried. `web/tests/csp.test.ts` keeps that list fixed.
+4. **Read the code.** The whole path is `web/src/components/upload.tsx` → `web/src/lib/upload.ts` → `web/src/stores/ledger.ts`.
+
+Asking a question is the one time data leaves the tab: the judge sends your question and the query results to the provider you picked. With Ollama, that's your own machine.
+
+### Run the judge in the browser with Ollama
+
+No key and no cost. Start Ollama so the page may call it, pull a model, then choose Ollama on the Ask page:
+
+```bash
+OLLAMA_ORIGINS=https://upi-lab.netlify.app ollama serve
+ollama pull qwen3.5:9b
+```
+
+Chrome may ask to let the site reach devices on your local network; allow it. Thinking is turned off for local models, because a thinking model can use its whole context window before it answers. The temperature box works for every provider (Anthropic accepts 0 to 1).
+
 ### How it's wired
 
 - The ledger and questions are imported at build time from `evals/data` through the `@data` alias (`?raw`) and validated with Zod. There's no backend for the ledger, so Ledger and Export work without the judge running.
-- The Ask page runs a TypeScript port of `upijudge` in the browser: LangGraph.js with the same prompts, nodes, retry and abstain rules, and sql.js (SQLite in wasm) with the same read-only guard. The judge code, the provider SDKs and the wasm load only on the first question.
+- The Ask page runs a TypeScript port of `upijudge` in the browser: LangGraph.js with the same prompts, nodes, retry and abstain rules, and sql.js (SQLite in wasm) with the same read-only guard. The judge code and the wasm load on the first question, and only the SDK of the provider you picked is downloaded.
 - The visitor's key lives in a Zustand store in memory only (no storage, never logged) and goes only to the provider they picked. Default models: `gpt-4.1-mini` and `claude-haiku-4-5`, editable on the page.
 - The Python judge and its `POST /ask` API are unchanged and still the reference.
-- One Zustand store (with immer) holds the filters, shared by Ledger and Export.
+- Zustand stores (with immer) hold the loaded ledger (sample or upload, memory only), the filters, the model settings and the appearance (System, Light or Dark, saved in `localStorage`).
+- The UI follows Apple's Human Interface Guidelines: system colours and grouped backgrounds for light and dark, SF fonts, segmented controls, large titles, a translucent header and a tab bar on phones.
 
 ### Stack
 
@@ -327,12 +366,12 @@ React 19, Vite, TypeScript (strict), TanStack Router (file routes, `_layout` she
 ```text
 web/src/
 ├── routes/      __root, _layout (shell + nav), _layout.index, _layout.ask, _layout.export
-├── components/  ui/ (badge, button, input, select), filters, totals, ledger, answer, key
-├── hooks/       ask (TanStack Query mutation running the browser judge)
-├── stores/      filters, key (Zustand + immer; key is memory only)
-├── schema/      ledger, ask (Zod; all data types are z.infer)
-├── constants/   provider (labels, default models)
-└── lib/         data (?raw imports), ledger, export, judge (graph), sql (sql.js + guard), check (grounding), model (OpenAI / Anthropic)
+├── components/  ui/ (badge, button, input, select, segmented, page), filters, totals, charts, ledger, upload, answer, key, theme
+├── hooks/       ask (TanStack Query mutation running the browser judge), theme
+├── stores/      ledger, filters, key, theme (Zustand + immer; ledger and key are memory only)
+├── schema/      ledger, ask, theme (Zod; all data types are z.infer)
+├── constants/   provider, links
+└── lib/         data, ledger, export, upload, csv, parse + layouts (upiparse port), tag, judge, sql, check, model, theme
 ```
 
 ```bash
@@ -351,21 +390,27 @@ npm run build      # typecheck + production build to dist/
 | parse | `pytest -q` | 98 | Every bank layout field by field, detection, ambiguity, every refusal path |
 | evals | `pytest -q` | 357 | The generator is deterministic, every narration parses back as its own bank, every answer matches its SQL, ledger shape and trap share, scorer math |
 | judge | `pytest -q` | 16 | Pass on first try, a made-up number caught and fixed on retry, abstain after two disagreements, refused SQL as a judge fail, question numbers ignored by grounding, API envelope on pass, abstain and bad body, model and Langfuse config. Uses a scripted fake chat model, no network |
-| web | `npm test` | 102 | CSV escaping, BOM, signed amounts, JSON, file names, every filter, category totals, ₹ formatting, data parsing; the browser judge's SQL guard, grounding, retry and abstain paths, and all 51 eval queries run through sql.js |
+| web | `npm test` | 463 | CSV escaping, BOM, signed amounts, JSON, file names, every filter, category and monthly totals, ₹ formatting, data parsing; the browser judge's SQL guard, grounding, retry and abstain paths, and all 51 eval queries run through sql.js; the TypeScript parser against the Python one on 341 narrations; statement upload (CSV, JSON, dates, amounts); appearance; the CSP |
+
+CI runs all four on every push to `main` and every pull request.
 
 ---
 
 ## Known limits
 
-- ⚠ **The judge hasn't been scored against a real model yet.** All 16 tests use a stand-in model.
+- ⚠ **The judge results come from one run of one small local model** (`qwen3.5:9b`). Its 16 unit tests use a stand-in model.
 - ⚠ **The data is synthetic.** Narration layouts come from public samples; real statements will have shapes this hasn't seen.
 - **SQLite, not Postgres**, in the judge. Fine for one user's ledger; a production version would run against the real store with row-level scoping.
 - The schema prompt lists the merchant and person names found in the ledger. That's fine at 293 rows; at real scale it would need retrieval.
 - Grounding ignores signs, so a number with the wrong sign can still pass grounding (the recompute check still has to agree).
-- The web app reads the ledger at build time; there's no upload of your own statement.
+- Uploaded statements are tagged by keyword rules only, and rows that aren't UPI are skipped.
 
 ## Next
 
 - Test the parser on real statements, starting with the low-confidence banks.
 - Replace the keyword baseline with a small model and measure it on the trap rows.
 - Add questions the agent *should* refuse, and score the judge on those too.
+
+## License
+
+[MIT](LICENSE) © 2026 Debojit Saha

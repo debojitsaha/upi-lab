@@ -66,7 +66,7 @@ function LayoutRoute() {
         <Outlet />
       </main>
       <footer className="mx-auto hidden w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-6 pb-8 text-[13px] text-label-2 sm:flex">
-        <span>Synthetic data only. No real transactions.</span>
+        <span>Sample data is synthetic. Files you upload stay in this tab.</span>
         <span className="flex gap-4">
           <a href={mPostUrl} target="_blank" rel="noreferrer" className="hover:text-label">
             Write-up
