@@ -9,45 +9,43 @@ type AnswerProps = {
 }
 
 export const Answer = ({ data }: AnswerProps) => (
-  <section className="flex flex-col gap-4 rounded-xl border border-zinc-200 bg-white p-5">
+  <section aria-live="polite" className="flex flex-col gap-5 rounded-2xl bg-surface p-4 sm:p-5">
     <div className="flex flex-wrap items-start justify-between gap-3">
-      <p className="text-lg font-medium text-zinc-900">{data.answer}</p>
+      <p className="text-[20px] leading-snug font-semibold">{data.answer}</p>
       {data.verdict === 'pass' ? (
         <Badge tone="success">
-          <SealCheckIcon className="size-3.5" />
-          verified
+          <SealCheckIcon weight="fill" className="size-3.5" />
+          Verified
         </Badge>
       ) : (
         <Badge tone="danger">
-          <SealQuestionIcon className="size-3.5" />
-          not verified
+          <SealQuestionIcon weight="fill" className="size-3.5" />
+          Not verified
         </Badge>
       )}
     </div>
-    <dl className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-zinc-500">
-      <div className="flex gap-1">
-        <dt>Value</dt>
-        <dd className="font-medium text-zinc-900 tabular-nums">{data.value === null ? 'none' : data.value}</dd>
-      </div>
-      <div className="flex gap-1">
-        <dt>Verdict</dt>
-        <dd className="font-medium text-zinc-900">{data.verdict ?? 'none'}</dd>
-      </div>
-      <div className="flex gap-1">
-        <dt>Attempts</dt>
-        <dd className="font-medium text-zinc-900 tabular-nums">{data.attempts}</dd>
-      </div>
+    <dl className="grid grid-cols-3 divide-x divide-separator rounded-xl bg-fill text-center">
+      {[
+        ['Value', data.value === null ? 'none' : String(data.value)],
+        ['Verdict', data.verdict ?? 'none'],
+        ['Attempts', String(data.attempts)],
+      ].map(([term, detail]) => (
+        <div key={term} className="flex flex-col gap-0.5 px-2 py-2.5">
+          <dt className="text-[12px] text-label-2">{term}</dt>
+          <dd className="text-[15px] font-semibold tabular-nums">{detail}</dd>
+        </div>
+      ))}
     </dl>
-    <div className="flex flex-col gap-1">
-      <h3 className="text-xs font-medium text-zinc-500 uppercase">SQL</h3>
-      <pre className="overflow-x-auto rounded-lg bg-zinc-900 p-3 font-mono text-xs text-zinc-100">{data.sql}</pre>
+    <div className="flex flex-col gap-1.5">
+      <h3 className="text-[13px] font-medium text-label-2 uppercase">SQL</h3>
+      <pre className="overflow-x-auto rounded-xl bg-code p-3 font-mono text-[13px] text-label">{data.sql}</pre>
     </div>
-    <div className="flex flex-col gap-1">
-      <h3 className="text-xs font-medium text-zinc-500 uppercase">Judge reasons</h3>
+    <div className="flex flex-col gap-1.5">
+      <h3 className="text-[13px] font-medium text-label-2 uppercase">Judge reasons</h3>
       {data.judge_reasons.length === 0 ? (
-        <p className="text-sm text-zinc-500">No reasons given.</p>
+        <p className="text-[15px] text-label-2">No reasons given.</p>
       ) : (
-        <ul className="list-disc pl-5 text-sm text-zinc-700">
+        <ul className="list-disc pl-5 text-[15px] text-label">
           {data.judge_reasons.map((reason) => (
             <li key={reason}>{reason}</li>
           ))}

@@ -3,11 +3,13 @@ import { EyeIcon, EyeSlashIcon, KeyIcon, ShieldCheckIcon, XIcon } from '@phospho
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Segmented } from '@/components/ui/segmented'
 
 import { useKeyStore } from '@/stores/key'
 import { ProviderSchema } from '@/schema/ask'
-import { cn } from '@/lib/utils'
 import { mProviderLabels } from '@/constants/provider'
+
+const mProviderOptions = ProviderSchema.options.map((option) => ({ value: option, label: mProviderLabels[option] }))
 
 export const KeyPanel = () => {
   const provider = useKeyStore((state) => state.provider)
@@ -22,28 +24,13 @@ export const KeyPanel = () => {
   const toggleVisible = () => setVisible((current) => !current)
 
   return (
-    <section className="flex flex-col gap-3 rounded-xl border border-zinc-200 bg-white p-4">
+    <section className="flex flex-col gap-4 rounded-2xl bg-surface p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2 text-sm font-semibold text-zinc-900">
-          <KeyIcon className="size-4 text-zinc-500" />
+        <h2 className="flex items-center gap-2 text-[17px] font-semibold">
+          <KeyIcon weight="fill" className="size-5 text-label-2" />
           Your API key
         </h2>
-        <div className="inline-flex w-fit rounded-lg border border-zinc-200 p-1">
-          {ProviderSchema.options.map((option) => (
-            <button
-              key={option}
-              type="button"
-              aria-pressed={option === provider}
-              onClick={() => setProvider(option)}
-              className={cn(
-                'rounded-md px-3 py-1 text-sm font-medium',
-                option === provider ? 'bg-emerald-600 text-white' : 'text-zinc-600 hover:bg-zinc-100',
-              )}
-            >
-              {mProviderLabels[option]}
-            </button>
-          ))}
-        </div>
+        <Segmented label="Provider" value={provider} options={mProviderOptions} onChange={setProvider} />
       </div>
       <div className="grid gap-3 sm:grid-cols-3">
         <Input label="Model" value={model} onChange={(event) => setModel(event.target.value)} spellCheck={false} />
@@ -57,25 +44,25 @@ export const KeyPanel = () => {
               placeholder={`Paste your ${mProviderLabels[provider]} key`}
               autoComplete="off"
               spellCheck={false}
-              className="w-full pr-9"
+              className="w-full pr-10"
             />
             <button
               type="button"
               onClick={toggleVisible}
               aria-label={visible ? 'Hide key' : 'Show key'}
-              className="absolute right-2 bottom-2 rounded p-0.5 text-zinc-400 hover:text-zinc-700"
+              className="absolute right-1 bottom-1 grid size-8 place-items-center rounded-lg text-label-2 hover:text-label focus-visible:outline-2 focus-visible:outline-accent"
             >
               {visible ? <EyeSlashIcon className="size-4" /> : <EyeIcon className="size-4" />}
             </button>
           </div>
-          <Button variant="outline" className="h-9" onClick={clear} disabled={apiKey.length === 0}>
+          <Button variant="outline" className="h-10 text-[15px]" onClick={clear} disabled={apiKey.length === 0}>
             <XIcon className="size-4" />
             Clear
           </Button>
         </div>
       </div>
-      <p className="flex gap-2 text-sm text-zinc-500">
-        <ShieldCheckIcon className="mt-0.5 size-4 shrink-0 text-emerald-600" />
+      <p className="flex gap-2 text-[13px] text-label-2">
+        <ShieldCheckIcon weight="fill" className="mt-0.5 size-4 shrink-0 text-positive" />
         Your key stays in this tab's memory and goes only to {mProviderLabels[provider]}. Use a key with a spending
         limit. Closing the tab forgets it.
       </p>

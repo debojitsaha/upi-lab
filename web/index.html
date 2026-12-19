@@ -2,8 +2,35 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>upi-lab</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>upi-lab: parse UPI data, score it, verify every AI answer</title>
+    <meta
+      name="description"
+      content="A test-first lab for Indian UPI data: a 12-bank narration parser, a trap-heavy eval set, and a LangGraph judge that verifies every number or abstains."
+    />
+    <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="upi-lab: parse UPI data, score it, verify every AI answer" />
+    <meta
+      property="og:description"
+      content="A 12-bank UPI parser, a trap-heavy eval set, and a LangGraph judge that verifies every number or says it can't."
+    />
+    <meta property="og:url" content="https://upi-lab.netlify.app" />
+    <meta property="og:image" content="https://upi-lab.netlify.app/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      // apply the saved appearance before first paint so dark mode never flashes white
+      ;(function () {
+        try {
+          var stored = localStorage.getItem('upi-lab-theme')
+          var dark = stored === 'dark' || (stored !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+          document.documentElement.classList.toggle('dark', dark)
+          document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
+        } catch (error) {}
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

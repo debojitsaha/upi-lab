@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 
+import { PageHeader } from '@/components/ui/page'
 import { Filters } from '@/components/filters'
 import { LedgerTable } from '@/components/ledger'
 import { Totals } from '@/components/totals'
@@ -18,13 +19,16 @@ function LedgerRoute() {
   const rows = useMemo(() => filterLedger(mLedger, filters), [filters])
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-baseline justify-between">
-        <h1 className="text-xl font-semibold">Ledger</h1>
-        <span className="text-sm text-zinc-500 tabular-nums">
-          {rows.length} of {mLedger.length} transactions
-        </span>
-      </div>
+    <div className="flex flex-col gap-5">
+      <PageHeader
+        title="Ledger"
+        subtitle="Parsed UPI narrations from 12 banks. Trap rows are the ones a keyword tagger gets wrong."
+        aside={
+          <span className="text-[15px] text-label-2 tabular-nums">
+            {rows.length} of {mLedger.length}
+          </span>
+        }
+      />
       <Filters />
       <Totals rows={rows} />
       <LedgerTable rows={rows} />

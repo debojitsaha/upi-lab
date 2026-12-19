@@ -3,6 +3,7 @@ import { PaperPlaneRightIcon, WarningIcon } from '@phosphor-icons/react'
 import { createFileRoute } from '@tanstack/react-router'
 
 import { Button } from '@/components/ui/button'
+import { ErrorNotice, PageHeader } from '@/components/ui/page'
 import { Answer } from '@/components/answer'
 import { KeyPanel } from '@/components/key'
 
@@ -46,16 +47,20 @@ function AskRoute() {
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-semibold">Ask the ledger</h1>
+    <div className="flex flex-col gap-5">
+      <PageHeader
+        title="Ask the ledger"
+        subtitle="An answer comes back only if the judge can check every number in it. Otherwise it abstains."
+      />
       <KeyPanel />
-      <form onSubmit={handleSubmit} className="flex flex-col gap-3 rounded-xl border border-zinc-200 bg-white p-4">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-3 rounded-2xl bg-surface p-4 sm:p-5">
         <textarea
           value={question}
           onChange={(event) => setQuestion(event.target.value)}
           rows={3}
           placeholder="How much did I spend on groceries in October 2026?"
-          className="resize-y rounded-lg border border-zinc-200 p-3 text-sm placeholder:text-zinc-400 focus-visible:outline-2 focus-visible:outline-emerald-600"
+          aria-label="Question"
+          className="resize-y rounded-[10px] bg-fill p-3 text-[17px] placeholder:text-label-3 focus-visible:outline-2 focus-visible:outline-accent"
         />
         <div className="flex flex-wrap gap-2">
           {mExamples.map((example) => (
@@ -63,7 +68,7 @@ function AskRoute() {
               key={example.id}
               variant="outline"
               size="sm"
-              className="h-auto py-1.5 text-left font-normal"
+              className="h-auto rounded-full py-1.5 text-left font-normal"
               disabled={blocked}
               onClick={() => handleExample(example.question)}
             >
@@ -79,10 +84,7 @@ function AskRoute() {
         </div>
       </form>
       {askMutation.isError ? (
-        <div className="flex gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
-          <WarningIcon className="mt-0.5 size-4 shrink-0" />
-          <p>{askMutation.error.message}</p>
-        </div>
+        <ErrorNotice icon={<WarningIcon weight="fill" className="size-4" />}>{askMutation.error.message}</ErrorNotice>
       ) : null}
       {askMutation.isSuccess ? <Answer data={askMutation.data} /> : null}
     </div>

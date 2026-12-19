@@ -24,7 +24,7 @@ export const Filters = () => {
   const reset = useFiltersStore((state) => state.reset)
 
   return (
-    <div className="grid grid-cols-2 gap-3 rounded-xl border border-zinc-200 bg-white p-4 sm:grid-cols-3 lg:grid-cols-6">
+    <div className="grid grid-cols-2 gap-3 rounded-2xl bg-surface p-4 sm:grid-cols-3 lg:grid-cols-6">
       <Select
         label="Month"
         value={filters.month}
@@ -79,12 +79,12 @@ export const Filters = () => {
           placeholder="Narration, merchant, person"
           value={filters.search}
           onChange={(event) => setSearch(event.target.value)}
-          className="w-full pl-8"
+          className="w-full pl-9"
         />
-        <MagnifyingGlassIcon className="pointer-events-none absolute bottom-2.5 left-2.5 size-4 text-zinc-400" />
+        <MagnifyingGlassIcon className="pointer-events-none absolute bottom-3 left-3 size-4 text-label-3" />
       </div>
       <div className="flex items-end">
-        <Button variant="outline" className="h-9 w-full" onClick={reset}>
+        <Button variant="outline" className="h-10 w-full text-[15px]" onClick={reset}>
           <ArrowCounterClockwiseIcon className="size-4" />
           Reset
         </Button>
