@@ -51,7 +51,7 @@ export const DetailSheet = ({ row, onClose }: DetailSheetProps) => {
       onClose={onClose}
       onClick={(event) => (event.target === dialog$.current ? onClose() : undefined)}
       aria-label="Transaction details"
-      className="sheet mx-0 mt-auto mb-0 max-h-[88dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-3xl bg-canvas p-0 text-label sm:mt-0 sm:mr-0 sm:ml-auto sm:h-dvh sm:max-h-dvh sm:max-w-md sm:rounded-none sm:rounded-l-3xl"
+      className="sheet mx-0 mt-auto mb-0 max-h-[88dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-3xl border-t border-separator bg-sheet p-0 text-label sm:border-t-0 sm:border-l sm:mt-0 sm:mr-0 sm:ml-auto sm:h-dvh sm:max-h-dvh sm:max-w-md sm:rounded-none sm:rounded-l-3xl"
     >
       {shown === null ? null : (
         <div className="flex flex-col gap-5 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
@@ -86,7 +86,7 @@ export const DetailSheet = ({ row, onClose }: DetailSheetProps) => {
           ) : null}
           <section className="flex flex-col gap-1.5">
             <h3 className="px-4 text-[13px] text-label-2 uppercase">Details</h3>
-            <dl className="divide-y divide-separator rounded-2xl bg-surface">
+            <dl className="divide-y divide-separator rounded-2xl bg-sheet-group">
               <Field label="Category">
                 <span className="capitalize">{labelOf(shown.category)}</span>
               </Field>
@@ -99,9 +99,9 @@ export const DetailSheet = ({ row, onClose }: DetailSheetProps) => {
           <section className="flex flex-col gap-1.5">
             <h3 className="px-4 text-[13px] text-label-2 uppercase">Parsed from the narration</h3>
             {txn === null ? (
-              <p className="rounded-2xl bg-surface px-4 py-3 text-[15px] text-label-2">The parser couldn't read this narration.</p>
+              <p className="rounded-2xl bg-sheet-group px-4 py-3 text-[15px] text-label-2">The parser couldn't read this narration.</p>
             ) : (
-              <dl className="divide-y divide-separator rounded-2xl bg-surface">
+              <dl className="divide-y divide-separator rounded-2xl bg-sheet-group">
                 <Field label="VPA">{txn.vpa === null ? '—' : <span className="font-mono text-[13px]">{txn.vpa}</span>}</Field>
                 <Field label="RRN">
                   <span className="font-mono text-[13px]">{txn.rrn}</span>
@@ -114,7 +114,7 @@ export const DetailSheet = ({ row, onClose }: DetailSheetProps) => {
           </section>
           <section className="flex flex-col gap-1.5">
             <h3 className="px-4 text-[13px] text-label-2 uppercase">Raw narration</h3>
-            <p className="rounded-2xl bg-surface px-4 py-3 font-mono text-[12px] break-all text-label-2">{shown.narration}</p>
+            <p className="rounded-2xl bg-sheet-group px-4 py-3 font-mono text-[12px] break-all text-label-2">{shown.narration}</p>
           </section>
         </div>
       )}

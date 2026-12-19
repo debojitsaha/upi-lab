@@ -7,6 +7,8 @@
   color-scheme: light;
   --canvas: #f2f2f7;
   --surface: #ffffff;
+  --sheet: var(--canvas);
+  --sheet-group: var(--surface);
   --fill: rgb(120 120 128 / 0.12);
   --fill-strong: rgb(120 120 128 / 0.2);
   --label: #000000;
@@ -38,6 +40,8 @@
   color-scheme: dark;
   --canvas: #000000;
   --surface: #1c1c1e;
+  --sheet: #1c1c1e;
+  --sheet-group: #2c2c2e;
   --fill: rgb(118 118 128 / 0.24);
   --fill-strong: rgb(118 118 128 / 0.36);
   --label: #ffffff;
@@ -70,6 +74,8 @@
   --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
+  --color-sheet: var(--sheet);
+  --color-sheet-group: var(--sheet-group);
   --color-fill: var(--fill);
   --color-fill-strong: var(--fill-strong);
   --color-label: var(--label);
@@ -131,7 +137,7 @@ dialog.sheet::backdrop {
 }
 
 dialog.sheet[open]::backdrop {
-  background: rgb(0 0 0 / 0.35);
+  background: rgb(0 0 0 / 0.45);
   backdrop-filter: blur(2px);
 }
 
