@@ -49,7 +49,7 @@ export const TrapSchema = z.enum([
 export const TransactionSchema = z.object({
   id: z.string(),
   date: z.iso.date(),
-  amount: z.number().int().positive(),
+  amount: z.number().positive(),
   direction: DirectionSchema,
   bank: BankSchema,
   narration: z.string(),
@@ -67,7 +67,7 @@ export const QuestionSchema = z.object({
   sql: z.string(),
 })
 
-export const MonthSchema = z.enum(['all', '2026-09', '2026-10', '2026-11'])
+export const MonthSchema = z.union([z.literal('all'), z.string().regex(/^\d{4}-\d{2}$/)])
 
 export const FiltersSchema = z.object({
   month: MonthSchema,
@@ -79,6 +79,17 @@ export const FiltersSchema = z.object({
 
 export const FormatSchema = z.enum(['csv', 'json'])
 
+export const SourceSchema = z.enum(['sample', 'upload'])
+
+// a row from someone's own statement before parsing: the fields every bank export has
+export const InputRowSchema = z.object({
+  date: z.string(),
+  narration: z.string(),
+  amount: z.union([z.number(), z.string()]),
+  direction: z.string().optional(),
+  bank: z.string().optional(),
+})
+
 export type Direction = z.infer<typeof DirectionSchema>
 export type Bank = z.infer<typeof BankSchema>
 export type Category = z.infer<typeof CategorySchema>
@@ -87,3 +98,5 @@ export type Question = z.infer<typeof QuestionSchema>
 export type Month = z.infer<typeof MonthSchema>
 export type FilterState = z.infer<typeof FiltersSchema>
 export type Format = z.infer<typeof FormatSchema>
+export type Source = z.infer<typeof SourceSchema>
+export type InputRow = z.infer<typeof InputRowSchema>

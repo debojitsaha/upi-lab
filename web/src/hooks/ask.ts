@@ -3,8 +3,8 @@ import { useMutation } from '@tanstack/react-query'
 import { z } from 'zod'
 
 import { useKeyStore } from '@/stores/key'
+import { useLedgerStore } from '@/stores/ledger'
 import { type AskData, type AskRequest, type JudgeStep, type KeySettings, KeySettingsSchema } from '@/schema/ask'
-import { mLedger } from '@/lib/data'
 import { mAppOrigin, mProviderLabels } from '@/constants/provider'
 
 const mStatusSchema = z.object({ status: z.number() })
@@ -50,7 +50,7 @@ export const useAskMutation = () => {
       setStep('writing')
       try {
         const [{ ask, buildJudge }, { makeModel }] = await Promise.all([import('@/lib/judge'), import('@/lib/model')])
-        return await ask(buildJudge(await makeModel(settings.data), mLedger), question, setStep)
+        return await ask(buildJudge(await makeModel(settings.data), useLedgerStore.getState().rows), question, setStep)
       } catch (error) {
         throw new Error(describeError(error, settings.data))
       }

@@ -9,6 +9,7 @@ import { KeyPanel } from '@/components/key'
 
 import { useAskMutation } from '@/hooks/ask'
 import { useKeyStore } from '@/stores/key'
+import { useLedgerStore } from '@/stores/ledger'
 import { type JudgeStep, AskRequestSchema } from '@/schema/ask'
 import { mQuestions } from '@/lib/data'
 import { pickExamples } from '@/lib/ledger'
@@ -29,6 +30,7 @@ function AskRoute() {
   const { askMutation, step } = useAskMutation()
   const hasKey = useKeyStore((state) => state.provider === 'ollama' || state.apiKey.trim().length > 0)
   const blocked = askMutation.isPending || !hasKey
+  const isSample = useLedgerStore((state) => state.source === 'sample')
 
   const ask = (text: string) => {
     const parsed = AskRequestSchema.safeParse({ question: text })
@@ -62,7 +64,7 @@ function AskRoute() {
           aria-label="Question"
           className="resize-y rounded-[10px] bg-fill p-3 text-[17px] placeholder:text-label-3 focus-visible:outline-2 focus-visible:outline-accent"
         />
-        <div className="flex flex-wrap gap-2">
+        <div className={isSample ? 'flex flex-wrap gap-2' : 'hidden'}>
           {mExamples.map((example) => (
             <Button
               key={example.id}

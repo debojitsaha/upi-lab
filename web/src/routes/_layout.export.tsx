@@ -8,8 +8,8 @@ import { Segmented } from '@/components/ui/segmented'
 import { Filters } from '@/components/filters'
 
 import { useFiltersStore } from '@/stores/filters'
+import { useLedgerStore } from '@/stores/ledger'
 import { type Format, FormatSchema } from '@/schema/ledger'
-import { mLedger } from '@/lib/data'
 import { buildExport, downloadFile, exportFileName } from '@/lib/export'
 import { filterLedger } from '@/lib/ledger'
 
@@ -23,7 +23,8 @@ function ExportRoute() {
   const filters = useFiltersStore((state) => state.filters)
   const [format, setFormat] = useState<Format>('csv')
   const [error, setError] = useState<string | null>(null)
-  const rows = useMemo(() => filterLedger(mLedger, filters), [filters])
+  const ledger = useLedgerStore((state) => state.rows)
+  const rows = useMemo(() => filterLedger(ledger, filters), [ledger, filters])
   const fileName = exportFileName(filters.month, format)
 
   const handleDownload = () => {

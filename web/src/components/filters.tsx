@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { ArrowCounterClockwiseIcon, MagnifyingGlassIcon } from '@phosphor-icons/react'
 
 import { Button } from '@/components/ui/button'
@@ -5,14 +6,14 @@ import { Input } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
 
 import { useFiltersStore } from '@/stores/filters'
+import { useLedgerStore } from '@/stores/ledger'
 import {
   BankSchema,
   CategorySchema,
   DirectionSchema,
   FiltersSchema,
-  MonthSchema,
 } from '@/schema/ledger'
-import { labelOf } from '@/lib/ledger'
+import { labelOf, monthsOf } from '@/lib/ledger'
 
 export const Filters = () => {
   const filters = useFiltersStore((state) => state.filters)
@@ -22,6 +23,8 @@ export const Filters = () => {
   const setDirection = useFiltersStore((state) => state.setDirection)
   const setSearch = useFiltersStore((state) => state.setSearch)
   const reset = useFiltersStore((state) => state.reset)
+  const rows = useLedgerStore((state) => state.rows)
+  const months = useMemo(() => monthsOf(rows), [rows])
 
   return (
     <div className="grid grid-cols-2 gap-3 rounded-2xl bg-surface p-4 sm:grid-cols-3 lg:grid-cols-6">
@@ -30,7 +33,8 @@ export const Filters = () => {
         value={filters.month}
         onChange={(event) => setMonth(FiltersSchema.shape.month.parse(event.target.value))}
       >
-        {MonthSchema.options.map((month) => (
+        <option value="all">all</option>
+        {months.map((month) => (
           <option key={month} value={month}>
             {month}
           </option>
