@@ -23,10 +23,15 @@
   --caution-soft: rgb(255 149 0 / 0.14);
   --code: #f2f2f7;
   --chrome: rgb(249 249 249 / 0.8);
-  /* year series, validated for colour-blind separation on the light surface */
-  --series-1: #248a3d;
-  --series-2: #007aff;
-  --series-3: #c93400;
+  --ring: rgb(0 122 255 / 0.55);
+  --cat-1: #257de0;
+  --cat-2: #f47230;
+  --cat-3: #00b894;
+  --cat-4: #f2a600;
+  --cat-5: #ee7fac;
+  --cat-6: #008a17;
+  --cat-7: #6a4ce2;
+  --cat-other: #a1a1aa;
 }
 
 .dark {
@@ -49,9 +54,15 @@
   --caution-soft: rgb(255 159 10 / 0.18);
   --code: #000000;
   --chrome: rgb(22 22 23 / 0.8);
-  --series-1: #2fb552;
-  --series-2: #0a84ff;
-  --series-3: #d4780a;
+  --ring: rgb(10 132 255 / 0.6);
+  --cat-1: #338ced;
+  --cat-2: #e76624;
+  --cat-3: #00a888;
+  --cat-4: #d28e05;
+  --cat-5: #e24d8b;
+  --cat-6: #0aac23;
+  --cat-7: #9887ef;
+  --cat-other: #636366;
 }
 
 @theme inline {
@@ -75,9 +86,7 @@
   --color-caution-soft: var(--caution-soft);
   --color-code: var(--code);
   --color-chrome: var(--chrome);
-  --color-series-1: var(--series-1);
-  --color-series-2: var(--series-2);
-  --color-series-3: var(--series-3);
+  --color-ring: var(--ring);
 }
 
 body {

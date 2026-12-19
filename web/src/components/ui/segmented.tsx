@@ -36,7 +36,7 @@ export const Segmented = <T extends string>({
         title={hideLabels ? option.label : undefined}
         onClick={() => onChange(option.value)}
         className={cn(
-          'inline-flex h-8 items-center justify-center gap-1.5 rounded-[7px] px-3 text-[13px] font-medium transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent',
+          'inline-flex h-8 items-center justify-center gap-1.5 rounded-[7px] px-3 text-[13px] font-medium transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring',
           option.value === value
             ? 'bg-surface text-label shadow-[0_1px_3px_rgb(0_0_0/0.12),0_1px_1px_rgb(0_0_0/0.04)] dark:bg-fill-strong'
             : 'text-label-2 hover:text-label',

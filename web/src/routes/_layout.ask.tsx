@@ -62,7 +62,7 @@ function AskRoute() {
           rows={3}
           placeholder="How much did I spend on groceries in October 2026?"
           aria-label="Question"
-          className="resize-y rounded-[10px] bg-fill p-3 text-[17px] placeholder:text-label-3 focus-visible:outline-2 focus-visible:outline-accent"
+          className="resize-y rounded-[10px] bg-fill p-3 text-[17px] placeholder:text-label-3 focus-visible:outline-2 focus-visible:outline-ring"
         />
         <div className={isSample ? 'flex flex-wrap gap-2' : 'hidden'}>
           {mExamples.map((example) => (

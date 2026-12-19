@@ -1,4 +1,4 @@
-import { DownloadSimpleIcon, GithubLogoIcon, ListBulletsIcon, SparkleIcon } from '@phosphor-icons/react'
+import { GithubLogoIcon, ListBulletsIcon, SparkleIcon } from '@phosphor-icons/react'
 import { Link, Outlet, createFileRoute } from '@tanstack/react-router'
 
 import { ThemeSwitch } from '@/components/theme'
@@ -13,7 +13,6 @@ export const Route = createFileRoute('/_layout')({
 const mNavLinks = [
   { to: '/', label: 'Ledger', icon: ListBulletsIcon },
   { to: '/ask', label: 'Ask', icon: SparkleIcon },
-  { to: '/export', label: 'Export', icon: DownloadSimpleIcon },
 ] as const
 
 function LayoutRoute() {
@@ -35,7 +34,7 @@ function LayoutRoute() {
                 key={link.to}
                 to={link.to}
                 activeOptions={{ exact: true }}
-                className="inline-flex h-8 items-center gap-1.5 rounded-[7px] px-3 text-[13px] font-medium text-label-2 transition-colors hover:text-label focus-visible:outline-2 focus-visible:outline-accent"
+                className="inline-flex h-8 items-center gap-1.5 rounded-[7px] px-3 text-[13px] font-medium text-label-2 transition-colors hover:text-label focus-visible:outline-2 focus-visible:outline-ring"
                 activeProps={{
                   className:
                     'bg-surface text-label! shadow-[0_1px_3px_rgb(0_0_0/0.12)] dark:bg-fill-strong',
@@ -54,7 +53,7 @@ function LayoutRoute() {
               rel="noreferrer"
               aria-label="View the source on GitHub"
               title="View the source on GitHub"
-              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-fill px-3 text-[13px] font-medium text-label transition-colors hover:bg-fill-strong focus-visible:outline-2 focus-visible:outline-accent"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-fill px-3 text-[13px] font-medium text-label transition-colors hover:bg-fill-strong focus-visible:outline-2 focus-visible:outline-ring"
             >
               <GithubLogoIcon weight="fill" className="size-4" />
               <span className="hidden md:inline">GitHub</span>

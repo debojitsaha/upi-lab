@@ -1,102 +1,138 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 
-import { type Transaction } from '@/schema/ledger'
-import { formatInr, formatInrCompact, monthlySpend, yearlySpend } from '@/lib/ledger'
-import { cn } from '@/lib/utils'
+import { LineChart } from '@/components/ui/line'
+import { Segmented } from '@/components/ui/segmented'
+import { CategoryDonut } from '@/components/donut'
 
-const mMonthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-const mSeries = ['bg-series-1', 'bg-series-2', 'bg-series-3'] as const
-const mHeight = 160
+import { type Month, type Transaction } from '@/schema/ledger'
+import { formatInr, formatInrCompact, monthName, monthsOf } from '@/lib/ledger'
+import {
+  type Series,
+  cumulativeByDay,
+  hasMonth,
+  lastValue,
+  monthlyInYear,
+  monthTitle,
+  previousMonth,
+} from '@/lib/spend'
 
-type Bar = { key: string; label: string; value: number; tone: string; group: string }
+type Period = 'month' | 'year'
 
-const monthLabel = (month: string) => `${mMonthNames[Number(month.slice(5, 7)) - 1]} ${month.slice(2, 4)}`
+const mPeriodOptions = [
+  { value: 'month', label: 'Month' },
+  { value: 'year', label: 'Year' },
+] as const
 
-const niceMax = (value: number) => {
-  if (value <= 0) return 1
-  const step = 10 ** Math.floor(Math.log10(value))
-  return Math.ceil(value / step) * step
+const mColors = ['var(--cat-1)', 'var(--label-3)']
+
+type SpendCardProps = {
+  rows: Transaction[]
+  month: Month
 }
 
-type BarsProps = {
-  title: string
-  bars: Bar[]
-  groups: string[]
-  legend?: { label: string; tone: string }[]
+const difference = (current: number, previous: number, against: string) => {
+  const gap = current - previous
+  return gap === 0 ? `Same as ${against}` : `${formatInr(Math.abs(gap))} ${gap > 0 ? 'more' : 'less'} than ${against}`
 }
 
-// bars in HTML rather than SVG so they use the theme's colour tokens and stay crisp at any width
-const Bars = ({ title, bars, groups, legend }: BarsProps) => {
-  const [active, setActive] = useState<string | null>(null)
-  const max = niceMax(Math.max(...bars.map((bar) => bar.value), 0))
-  const focused = bars.find((bar) => bar.key === active)
+// Month: running spend through the month against the month before; Year: spend per month against the year before
+const SpendCard = ({ rows, month }: SpendCardProps) => {
+  const [period, setPeriod] = useState<Period>('month')
+  const months = useMemo(() => monthsOf(rows), [rows])
+  const newest = months.at(-1) ?? ''
+  const focus = month === 'all' || !months.includes(month) ? newest : month
+
+  const view = useMemo(() => {
+    if (period === 'month') {
+      const before = previousMonth(focus)
+      const series: Series[] = [{ key: focus, label: monthTitle(focus), values: cumulativeByDay(rows, focus, focus === newest) }]
+      if (hasMonth(rows, before)) series.push({ key: before, label: monthTitle(before), values: cumulativeByDay(rows, before) })
+      const length = Math.max(...series.map((item) => item.values.length))
+      return {
+        series,
+        title: monthTitle(focus),
+        against: hasMonth(rows, before) ? monthTitle(before) : null,
+        xLabels: Array.from({ length }, (_, index) => String(index + 1)),
+        tickEvery: 7,
+        unit: (index: number) => `${monthName(Number(focus.slice(5, 7)) - 1)} ${index + 1}`,
+      }
+    }
+    const year = focus.slice(0, 4)
+    const before = String(Number(year) - 1)
+    const series: Series[] = [{ key: year, label: year, values: monthlyInYear(rows, year) }]
+    if (rows.some((row) => row.date.startsWith(before))) series.push({ key: before, label: before, values: monthlyInYear(rows, before) })
+    return {
+      series,
+      title: year,
+      against: series.length > 1 ? before : null,
+      xLabels: Array.from({ length: 12 }, (_, index) => monthName(index).slice(0, 1)),
+      tickEvery: 1,
+      unit: (index: number) => monthName(index),
+    }
+  }, [period, focus, newest, rows])
+
+  const main = view.series[0]
+  const total = period === 'month' ? lastValue(main?.values ?? []) : (main?.values ?? []).reduce<number>((sum, value) => sum + (value ?? 0), 0)
+  const compare = view.series[1]
+  const comparison = (() => {
+    if (compare === undefined || view.against === null) return null
+    if (period === 'year') return difference(total, compare.values.reduce<number>((sum, value) => sum + (value ?? 0), 0), view.against)
+    const day = (main?.values.filter((value) => value !== null).length ?? 1) - 1
+    return difference(total, compare.values[Math.min(day, compare.values.length - 1)] ?? 0, `${view.against} by this day`)
+  })()
 
   return (
     <figure className="flex min-w-0 flex-col gap-3 rounded-2xl bg-surface p-4 sm:p-5">
-      <figcaption className="flex flex-wrap items-baseline justify-between gap-2">
-        <span className="text-[17px] font-semibold">{title}</span>
-        <span className="text-[13px] text-label-2 tabular-nums" aria-live="polite">
-          {focused === undefined ? `Scale to ${formatInrCompact(max)}` : `${focused.label}: ${formatInr(focused.value)}`}
-        </span>
+      <figcaption className="flex items-start justify-between gap-3">
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <span className="text-[13px] font-medium text-label-2">Spent in {view.title}</span>
+          <span className="text-[28px] leading-tight font-semibold tracking-tight tabular-nums">{formatInr(total)}</span>
+          {comparison === null ? null : <span className="text-[13px] text-label-2">{comparison}</span>}
+        </div>
+        <Segmented label="Period" value={period} options={mPeriodOptions} onChange={setPeriod} />
       </figcaption>
-      {legend === undefined || legend.length < 2 ? null : (
-        <ul className="flex flex-wrap gap-3 text-[13px] text-label-2">
-          {legend.map((item) => (
-            <li key={item.label} className="flex items-center gap-1.5">
-              <span className={cn('size-2.5 rounded-full', item.tone)} />
+      {main === undefined || focus === '' ? null : (
+        <LineChart
+          series={view.series}
+          colors={mColors}
+          xLabels={view.xLabels}
+          tickEvery={view.tickEvery}
+          formatY={formatInrCompact}
+          tooltip={(index) => (
+            <div className="flex flex-col gap-0.5">
+              <span className="text-label-2">{view.unit(index)}</span>
+              {view.series.map((item, position) => (
+                <span key={item.key} className="flex items-center gap-1.5 tabular-nums">
+                  <span className="size-2 rounded-full" style={{ background: mColors[position] }} />
+                  {item.label}: {item.values[index] === null || item.values[index] === undefined ? '—' : formatInr(item.values[index] ?? 0)}
+                </span>
+              ))}
+            </div>
+          )}
+        />
+      )}
+      {compare === undefined ? null : (
+        <ul className="flex gap-4 text-[12px] text-label-2">
+          {view.series.map((item, position) => (
+            <li key={item.key} className="flex items-center gap-1.5">
+              <span
+                className="h-0.5 w-3.5 rounded-full"
+                style={{ background: position === 0 ? mColors[0] : `repeating-linear-gradient(90deg, ${mColors[1]} 0 3px, transparent 3px 6px)` }}
+              />
               {item.label}
             </li>
           ))}
         </ul>
       )}
-      <div className="relative" style={{ height: mHeight }} aria-hidden="true">
-        {[1, 0.5].map((fraction) => (
-          <div
-            key={fraction}
-            className="absolute inset-x-0 border-t border-dashed border-separator"
-            style={{ bottom: mHeight * fraction }}
-          />
-        ))}
-        <div className="absolute inset-0 flex items-end gap-2 border-b border-separator">
-          {groups.map((group) => (
-            <div key={group} className="flex h-full min-w-0 flex-1 items-end justify-center gap-0.5">
-              {bars
-                .filter((bar) => bar.group === group)
-                .map((bar) => (
-                  <div
-                    key={bar.key}
-                    onPointerEnter={() => setActive(bar.key)}
-                    onPointerLeave={() => setActive(null)}
-                    className="flex h-full max-w-10 flex-1 items-end"
-                  >
-                    <div
-                      className={cn(
-                        'w-full rounded-t-[4px] transition-opacity',
-                        bar.tone,
-                        active !== null && active !== bar.key ? 'opacity-40' : 'opacity-100',
-                      )}
-                      style={{ height: `${(bar.value / max) * 100}%`, minHeight: bar.value > 0 ? 2 : 0 }}
-                    />
-                  </div>
-                ))}
-            </div>
-          ))}
-        </div>
-      </div>
-      <div className="flex gap-2 text-[11px] text-label-2" aria-hidden="true">
-        {groups.map((group) => (
-          <span key={group} className="min-w-0 flex-1 truncate text-center">
-            {group}
-          </span>
-        ))}
-      </div>
       <table className="sr-only">
-        <caption>{title}</caption>
+        <caption>Spend in {view.title}</caption>
         <tbody>
-          {bars.map((bar) => (
-            <tr key={bar.key}>
-              <th scope="row">{bar.label}</th>
-              <td>{formatInr(bar.value)}</td>
+          {view.xLabels.map((label, index) => (
+            <tr key={label + String(index)}>
+              <th scope="row">{view.unit(index)}</th>
+              {view.series.map((item) => (
+                <td key={item.key}>{formatInr(item.values[index] ?? 0)}</td>
+              ))}
             </tr>
           ))}
         </tbody>
@@ -107,52 +143,13 @@ const Bars = ({ title, bars, groups, legend }: BarsProps) => {
 
 type ChartsProps = {
   rows: Transaction[]
+  month: Month
 }
 
-export const SpendCharts = ({ rows }: ChartsProps) => {
-  const months = monthlySpend(rows)
-  const years = yearlySpend(rows)
-  if (months.length === 0) return null
-  const usedMonths = mMonthNames.filter((_, index) => years.some((year) => (year.months[index] ?? 0) > 0))
-
-  return (
-    <section aria-label="Spend over time" className="grid gap-4 lg:grid-cols-2">
-      <Bars
-        title="Spend by month"
-        groups={months.map(({ month }) => monthLabel(month))}
-        bars={months.map(({ month, total }) => ({
-          key: month,
-          group: monthLabel(month),
-          label: monthLabel(month),
-          value: total,
-          tone: 'bg-accent',
-        }))}
-      />
-      {years.length < 2 ? (
-        <div className="flex flex-col justify-center gap-1 rounded-2xl bg-surface p-4 sm:p-5">
-          <span className="text-[17px] font-semibold">Year to year</span>
-          <span className="text-[28px] font-bold tracking-tight tabular-nums">{formatInr(years[0]?.total ?? 0)}</span>
-          <span className="text-[13px] text-label-2">
-            spent in {years[0]?.year}. Upload statements covering more than one year to compare the same months across
-            years.
-          </span>
-        </div>
-      ) : (
-        <Bars
-          title="Year to year"
-          groups={usedMonths}
-          legend={years.map(({ year }, index) => ({ label: year, tone: mSeries[index] ?? 'bg-label-3' }))}
-          bars={usedMonths.flatMap((name) =>
-            years.map(({ year, months: values }, index) => ({
-              key: `${year}-${name}`,
-              group: name,
-              label: `${name} ${year}`,
-              value: values[mMonthNames.indexOf(name)] ?? 0,
-              tone: mSeries[index] ?? 'bg-label-3',
-            })),
-          )}
-        />
-      )}
+export const SpendCharts = ({ rows, month }: ChartsProps) =>
+  rows.some((row) => row.direction === 'debit') ? (
+    <section aria-label="Spend" className="grid gap-4 lg:grid-cols-[3fr_2fr]">
+      <SpendCard rows={rows} month={month} />
+      <CategoryDonut rows={month === 'all' ? rows : rows.filter((row) => row.date.startsWith(month))} />
     </section>
-  )
-}
+  ) : null

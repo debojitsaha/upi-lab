@@ -4,13 +4,13 @@ import { type ComponentProps } from 'react'
 import { cn } from '@/lib/utils'
 
 const mButtonVariants = cva(
-  'inline-flex items-center justify-center gap-2 rounded-[10px] text-[15px] font-semibold transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40',
+  'inline-flex items-center justify-center gap-2 rounded-[10px] text-[15px] font-medium transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40',
   {
     variants: {
       variant: {
-        primary: 'bg-accent text-accent-fg hover:brightness-110',
+        primary: 'bg-label text-canvas hover:opacity-85',
         outline: 'bg-fill text-label hover:bg-fill-strong',
-        ghost: 'text-accent hover:bg-fill',
+        ghost: 'text-label-2 hover:bg-fill hover:text-label',
       },
       size: {
         sm: 'h-8 px-3 text-[13px] font-medium',

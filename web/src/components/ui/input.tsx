@@ -12,7 +12,7 @@ export const Input = ({ label, className, wrapperClassName, ...props }: InputPro
     {label}
     <input
       className={cn(
-        'h-10 rounded-[10px] bg-fill px-3 text-[15px] text-label placeholder:text-label-3 focus-visible:outline-2 focus-visible:outline-accent',
+        'h-10 rounded-[10px] bg-fill px-3 text-[15px] text-label placeholder:text-label-3 focus-visible:outline-2 focus-visible:outline-ring',
         className,
       )}
       {...props}

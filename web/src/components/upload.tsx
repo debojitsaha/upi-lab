@@ -72,7 +72,7 @@ export const UploadPanel = () => {
               </option>
             ))}
           </Select>
-          <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-[10px] bg-accent px-4 text-[15px] font-semibold text-accent-fg transition-all hover:brightness-110 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent">
+          <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-[10px] bg-label px-4 text-[15px] font-medium text-canvas transition-opacity hover:opacity-85 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring">
             <FileArrowUpIcon weight="fill" className="size-4" />
             Upload
             <input type="file" accept=".csv,.json,.jsonl,text/csv,application/json" onChange={handleFile} className="sr-only" />
@@ -90,7 +90,7 @@ export const UploadPanel = () => {
         <span>
           Your file is read and parsed in this browser tab. It is never uploaded, stored or sent anywhere, and closing
           the tab forgets it.{' '}
-          <a href={mPrivacyUrl} target="_blank" rel="noreferrer" className="font-medium text-accent hover:underline">
+          <a href={mPrivacyUrl} target="_blank" rel="noreferrer" className="font-medium text-label underline decoration-separator underline-offset-2 hover:decoration-label">
             How to check this yourself
           </a>
         </span>

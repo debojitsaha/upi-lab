@@ -11,7 +11,7 @@ export const Select = ({ label, className, children, ...props }: SelectProps) =>
     {label}
     <select
       className={cn(
-        'h-10 rounded-[10px] bg-fill px-2.5 text-[15px] text-label focus-visible:outline-2 focus-visible:outline-accent',
+        'h-10 rounded-[10px] bg-fill px-2.5 text-[15px] text-label focus-visible:outline-2 focus-visible:outline-ring',
         className,
       )}
       {...props}

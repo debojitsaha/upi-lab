@@ -20,7 +20,7 @@ Every total, budget and AI answer an app shows is built on its guess about these
 | [`parse/`](parse) | `upiparse`: narration → one typed record, for 12 banks | Python 3.12+ | 98 |
 | [`evals/`](evals) | `upievals`: synthetic ledger with traps, 51 money questions, scorer, baseline tagger | Python 3.12+ | 357 |
 | [`judge/`](judge) | `upijudge`: LangGraph answer agent with a judge that verifies every number, FastAPI `POST /ask` | Python 3.12+ | 16 |
-| [`web/`](web) | Ledger with charts, ask and export pages; upload your own statement (parsed in the browser); the judge runs in the browser with your key or a local Ollama | TypeScript, React 19 | 463 |
+| [`web/`](web) | Ledger with spend charts, a day-by-day activity list and export; an ask page; upload your own statement (parsed in the browser); the judge runs in the browser with your key or a local Ollama | TypeScript, React 19 | 466 |
 
 ```text
 upi-lab/
@@ -309,13 +309,12 @@ Every response uses one envelope:
 
 ## `web/`
 
-Ledger, ask and export pages for the eval data.
+Ledger and ask pages for the eval data.
 
 | Page | Route | What it does |
 |---|---|---|
-| Ledger | `/` | Starts on the synthetic sample. Upload your own CSV or JSON statement to swap it in (parsed in the browser, see below). Filter by month, category, bank, direction and text, see spend by month and year to year, totals per category, then the table with signed ₹ amounts and a badge on trap rows |
-| Ask | `/ask` | Pick OpenAI or Anthropic with your own key, or Ollama on your machine with no key, and set the temperature. The judge runs in the browser over whichever ledger is loaded and shows the answer, a verified / not-verified badge, the SQL, the judge's reasons and the attempt count |
-| Export | `/export` | CSV or JSON of exactly the filtered rows, built in the browser, named `upi-lab-<month or all>.<csv\|json>` |
+| Ledger | `/` | Starts on the synthetic sample. Upload your own CSV or JSON statement to swap it in (parsed in the browser, see below). One toolbar holds search, filter pills for month, category, bank and direction (each option shows how many rows it leaves), removable filter chips and an Export menu (CSV or JSON of exactly the rows in view, named `upi-lab-<month or all>.<csv\|json>`). Below it, a spend line chart with a Month view (running spend through the month against the month before) and a Year view (spend per month against the year before), a donut of where the money went by category, then transactions grouped by day with each day's net. Click a row for a side sheet with the fields the parser pulled out of the narration (VPA, RRN, bank code, PSP, note) and why a trap row is a trap |
+| Ask | `/ask` | Pick OpenAI or Anthropic with your own key, or Ollama on your machine with no key, pick a model from the list (or Custom for any other model ID), and set the temperature. The judge runs in the browser over whichever ledger is loaded and shows the answer, a verified / not-verified badge, the SQL, the judge's reasons and the attempt count |
 
 CSV format: UTF-8 with BOM (so Excel shows ₹ and names correctly), CRLF line endings, columns `date,amount,direction,bank,merchant,person,category,narration`, debits as negative amounts, RFC 4180 quoting. JSON is the filtered rows as they are in the ledger.
 
@@ -324,7 +323,7 @@ CSV format: UTF-8 with BOM (so Excel shows ₹ and names correctly), CRLF line e
 Use the Upload button on the Ledger page. Pick your bank, or leave it on Detect.
 
 - **CSV:** a header row with a date column and a narration or description column, plus either one signed `amount` column or separate debit and credit (withdrawal and deposit) columns. Preamble lines above the header are skipped, so most bank downloads work as they are. An optional `type` or `dr/cr` column sets the direction. This app's own export reads back in too.
-- **JSON:** an array, or one object per line, of `{ "date", "narration", "amount", "direction"? }`, or full ledger rows as the Export page writes them.
+- **JSON:** an array, or one object per line, of `{ "date", "narration", "amount", "direction"? }`, or full ledger rows as the Export menu writes them.
 - **Dates:** `2026-09-05`, `05/09/2026`, `05-09-26` or `05 Sep 2026` (day first, as Indian banks write them).
 - Each narration goes through `web/src/lib/parse.ts`, a TypeScript port of `upiparse` that a test checks against the Python output for 341 narrations. Rows that aren't UPI, or whose bank can't be told, are skipped and counted. Categories come from the same keyword rules as the baseline tagger, so expect mistakes.
 
@@ -352,7 +351,7 @@ Chrome may ask to let the site reach devices on your local network; allow it. Th
 
 ### How it's wired
 
-- The ledger and questions are imported at build time from `evals/data` through the `@data` alias (`?raw`) and validated with Zod. There's no backend for the ledger, so Ledger and Export work without the judge running.
+- The ledger and questions are imported at build time from `evals/data` through the `@data` alias (`?raw`) and validated with Zod. There's no backend for the ledger, so the Ledger page and its export work without the judge running.
 - The Ask page runs a TypeScript port of `upijudge` in the browser: LangGraph.js with the same prompts, nodes, retry and abstain rules, and sql.js (SQLite in wasm) with the same read-only guard. The judge code and the wasm load on the first question, and only the SDK of the provider you picked is downloaded.
 - The visitor's key lives in a Zustand store in memory only (no storage, never logged) and goes only to the provider they picked. Default models: `gpt-4.1-mini` and `claude-haiku-4-5`, editable on the page.
 - The Python judge and its `POST /ask` API are unchanged and still the reference.
@@ -361,17 +360,17 @@ Chrome may ask to let the site reach devices on your local network; allow it. Th
 
 ### Stack
 
-React 19, Vite, TypeScript (strict), TanStack Router (file routes, `_layout` shell with `index`, `ask`, `export`), TanStack Query, Zustand + immer, Zod, Tailwind CSS v4, class-variance-authority, Phosphor icons, Vitest.
+React 19, Vite, TypeScript (strict), TanStack Router (file routes, `_layout` shell with `index` and `ask`), TanStack Table (day grouping and sums), TanStack Query, Zustand + immer, Zod, Tailwind CSS v4, class-variance-authority, Phosphor icons, Vitest.
 
 ```text
 web/src/
-├── routes/      __root, _layout (shell + nav), _layout.index, _layout.ask, _layout.export
-├── components/  ui/ (badge, button, input, select, segmented, page), filters, totals, charts, ledger, upload, answer, key, theme
+├── routes/      __root, _layout (shell + nav), _layout.index, _layout.ask
+├── components/  ui/ (badge, button, input, select, segmented, popover, line, page), toolbar, activity, sheet, avatar, charts, donut, upload, answer, key, theme
 ├── hooks/       ask (TanStack Query mutation running the browser judge), theme
 ├── stores/      ledger, filters, key, theme (Zustand + immer; ledger and key are memory only)
 ├── schema/      ledger, ask, theme (Zod; all data types are z.infer)
 ├── constants/   provider, links
-└── lib/         data, ledger, export, upload, csv, parse + layouts (upiparse port), tag, judge, sql, check, model, theme
+└── lib/         data, ledger, spend, category, export, upload, csv, parse + layouts (upiparse port), tag, judge, sql, check, model, theme
 ```
 
 ```bash
@@ -390,7 +389,7 @@ npm run build      # typecheck + production build to dist/
 | parse | `pytest -q` | 98 | Every bank layout field by field, detection, ambiguity, every refusal path |
 | evals | `pytest -q` | 357 | The generator is deterministic, every narration parses back as its own bank, every answer matches its SQL, ledger shape and trap share, scorer math |
 | judge | `pytest -q` | 16 | Pass on first try, a made-up number caught and fixed on retry, abstain after two disagreements, refused SQL as a judge fail, question numbers ignored by grounding, API envelope on pass, abstain and bad body, model and Langfuse config. Uses a scripted fake chat model, no network |
-| web | `npm test` | 463 | CSV escaping, BOM, signed amounts, JSON, file names, every filter, category and monthly totals, ₹ formatting, data parsing; the browser judge's SQL guard, grounding, retry and abstain paths, and all 51 eval queries run through sql.js; the TypeScript parser against the Python one on 341 narrations; statement upload (CSV, JSON, dates, amounts); appearance; the CSP |
+| web | `npm test` | 466 | CSV escaping, BOM, signed amounts, JSON, file names, every filter, category totals and donut slices, running and monthly spend series, ₹ formatting, data parsing; the browser judge's SQL guard, grounding, retry and abstain paths, and all 51 eval queries run through sql.js; the TypeScript parser against the Python one on 341 narrations; statement upload (CSV, JSON, dates, amounts); appearance; the CSP |
 
 CI runs all four on every push to `main` and every pull request.
 

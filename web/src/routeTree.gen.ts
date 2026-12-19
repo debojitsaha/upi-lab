@@ -12,7 +12,6 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as LayoutRouteImport } from './routes/_layout'
 import { Route as LayoutIndexRouteImport } from './routes/_layout.index'
 import { Route as LayoutAskRouteImport } from './routes/_layout.ask'
-import { Route as LayoutExportRouteImport } from './routes/_layout.export'
 
 const LayoutRoute = LayoutRouteImport.update({
   id: '/_layout',
@@ -28,35 +27,27 @@ const LayoutAskRoute = LayoutAskRouteImport.update({
   path: '/ask',
   getParentRoute: () => LayoutRoute,
 } as any)
-const LayoutExportRoute = LayoutExportRouteImport.update({
-  id: '/export',
-  path: '/export',
-  getParentRoute: () => LayoutRoute,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof LayoutIndexRoute
   '/ask': typeof LayoutAskRoute
-  '/export': typeof LayoutExportRoute
 }
 export interface FileRoutesByTo {
   '/ask': typeof LayoutAskRoute
-  '/export': typeof LayoutExportRoute
   '/': typeof LayoutIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_layout': typeof LayoutRouteWithChildren
   '/_layout/ask': typeof LayoutAskRoute
-  '/_layout/export': typeof LayoutExportRoute
   '/_layout/': typeof LayoutIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/ask' | '/export'
+  fullPaths: '/' | '/ask'
   fileRoutesByTo: FileRoutesByTo
-  to: '/ask' | '/export' | '/'
-  id: '__root__' | '/_layout' | '/_layout/ask' | '/_layout/export' | '/_layout/'
+  to: '/ask' | '/'
+  id: '__root__' | '/_layout' | '/_layout/ask' | '/_layout/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -86,25 +77,16 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutAskRouteImport
       parentRoute: typeof LayoutRoute
     }
-    '/_layout/export': {
-      id: '/_layout/export'
-      path: '/export'
-      fullPath: '/export'
-      preLoaderRoute: typeof LayoutExportRouteImport
-      parentRoute: typeof LayoutRoute
-    }
   }
 }
 
 interface LayoutRouteChildren {
   LayoutAskRoute: typeof LayoutAskRoute
-  LayoutExportRoute: typeof LayoutExportRoute
   LayoutIndexRoute: typeof LayoutIndexRoute
 }
 
 const LayoutRouteChildren: LayoutRouteChildren = {
   LayoutAskRoute: LayoutAskRoute,
-  LayoutExportRoute: LayoutExportRoute,
   LayoutIndexRoute: LayoutIndexRoute,
 }
 

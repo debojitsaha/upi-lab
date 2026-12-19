@@ -2,10 +2,9 @@ import { useMemo } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 
 import { PageHeader } from '@/components/ui/page'
+import { ActivityList } from '@/components/activity'
 import { SpendCharts } from '@/components/charts'
-import { Filters } from '@/components/filters'
-import { LedgerTable } from '@/components/ledger'
-import { Totals } from '@/components/totals'
+import { Toolbar } from '@/components/toolbar'
 import { UploadPanel } from '@/components/upload'
 
 import { useFiltersStore } from '@/stores/filters'
@@ -20,7 +19,7 @@ function LedgerRoute() {
   const filters = useFiltersStore((state) => state.filters)
   const ledger = useLedgerStore((state) => state.rows)
   const rows = useMemo(() => filterLedger(ledger, filters), [ledger, filters])
-  // the charts keep every month so a month filter doesn't shrink them to one bar
+  // the line chart keeps every month so it can compare a month with the one before it
   const chartRows = useMemo(() => filterLedger(ledger, { ...filters, month: 'all' }), [ledger, filters])
 
   return (
@@ -35,10 +34,9 @@ function LedgerRoute() {
         }
       />
       <UploadPanel />
-      <Filters />
-      <SpendCharts rows={chartRows} />
-      <Totals rows={rows} />
-      <LedgerTable rows={rows} />
+      <Toolbar rows={rows} />
+      <SpendCharts rows={chartRows} month={filters.month} />
+      <ActivityList rows={rows} />
     </div>
   )
 }
