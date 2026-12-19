@@ -6,6 +6,8 @@
 
 A test-first lab for the three places where Indian personal-finance apps get money data wrong: **parsing** UPI narrations, **tagging** them with a merchant and category, and **answering** questions about them with an LLM.
 
+<p align="center"><img src=".github/screenshot.jpg" width="560" alt="The upi-lab ledger: a spend line chart, a category donut and transactions grouped by day"></p>
+
 Banks don't tell an app who you paid. Over Account Aggregator feeds and statements they send a narration string, and its layout changes from bank to bank:
 
 ```text
