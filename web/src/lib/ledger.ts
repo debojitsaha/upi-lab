@@ -77,3 +77,40 @@ export const pickExamples = (questions: Question[], limit: number) => {
   const rest = questions.filter((question) => !picked.includes(question))
   return [...picked, ...rest].slice(0, limit)
 }
+
+export const monthsOf = (rows: Transaction[]) => [...new Set(rows.map((row) => row.date.slice(0, 7)))].sort()
+
+const mCompactInr = new Intl.NumberFormat('en-IN', {
+  style: 'currency',
+  currency: 'INR',
+  notation: 'compact',
+  maximumFractionDigits: 1,
+})
+
+export const formatInrCompact = (amount: number) => mCompactInr.format(amount)
+
+// debit spend per calendar month, oldest first
+export const monthlySpend = (rows: Transaction[]) => {
+  const totals = new Map<string, number>()
+  for (const row of rows) {
+    if (row.direction !== 'debit') continue
+    const month = row.date.slice(0, 7)
+    totals.set(month, (totals.get(month) ?? 0) + row.amount)
+  }
+  return [...totals.entries()].sort(([left], [right]) => left.localeCompare(right)).map(([month, total]) => ({ month, total }))
+}
+
+// debit spend for each month of the year, one series per year, for the latest `limit` years
+export const yearlySpend = (rows: Transaction[], limit = 3) => {
+  const byYear = new Map<string, number[]>()
+  for (const { month, total } of monthlySpend(rows)) {
+    const year = month.slice(0, 4)
+    const months = byYear.get(year) ?? Array.from({ length: 12 }, () => 0)
+    months[Number(month.slice(5, 7)) - 1] = total
+    byYear.set(year, months)
+  }
+  return [...byYear.entries()]
+    .sort(([left], [right]) => left.localeCompare(right))
+    .slice(-limit)
+    .map(([year, months]) => ({ year, months, total: months.reduce((sum, value) => sum + value, 0) }))
+}

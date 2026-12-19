@@ -23,6 +23,10 @@
   --caution-soft: rgb(255 149 0 / 0.14);
   --code: #f2f2f7;
   --chrome: rgb(249 249 249 / 0.8);
+  /* year series, validated for colour-blind separation on the light surface */
+  --series-1: #248a3d;
+  --series-2: #007aff;
+  --series-3: #c93400;
 }
 
 .dark {
@@ -45,6 +49,9 @@
   --caution-soft: rgb(255 159 10 / 0.18);
   --code: #000000;
   --chrome: rgb(22 22 23 / 0.8);
+  --series-1: #2fb552;
+  --series-2: #0a84ff;
+  --series-3: #d4780a;
 }
 
 @theme inline {
@@ -68,6 +75,9 @@
   --color-caution-soft: var(--caution-soft);
   --color-code: var(--code);
   --color-chrome: var(--chrome);
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
+  --color-series-3: var(--series-3);
 }
 
 body {

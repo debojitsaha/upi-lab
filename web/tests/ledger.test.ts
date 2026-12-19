@@ -5,6 +5,8 @@ import { type FilterState, type Transaction } from '@/schema/ledger'
 import { mLedger, mQuestions } from '@/lib/data'
 import {
   categoryTotals,
+  monthlySpend,
+  yearlySpend,
   displayName,
   filterLedger,
   formatInr,
@@ -111,5 +113,31 @@ describe('data', () => {
     const examples = pickExamples(mQuestions, 6)
     expect(examples).toHaveLength(6)
     expect(new Set(examples.map((example) => example.kind)).size).toBe(6)
+  })
+})
+
+describe('monthlySpend and yearlySpend', () => {
+  const row = (date: string, amount: number, direction: Transaction['direction'] = 'debit'): Transaction => ({
+    ...mRow,
+    id: date,
+    date,
+    amount,
+    direction,
+  })
+  const rows = [row('2025-09-03', 100), row('2026-09-01', 300), row('2026-09-20', 200), row('2026-10-02', 50, 'credit')]
+
+  it('sums debits per month, oldest first', () => {
+    expect(monthlySpend(rows)).toEqual([
+      { month: '2025-09', total: 100 },
+      { month: '2026-09', total: 500 },
+    ])
+  })
+
+  it('lines the same month up across years', () => {
+    const years = yearlySpend(rows)
+    expect(years.map((year) => [year.year, year.months[8], year.total])).toEqual([
+      ['2025', 100, 100],
+      ['2026', 500, 500],
+    ])
   })
 })
