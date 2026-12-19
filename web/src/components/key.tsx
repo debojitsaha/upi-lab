@@ -4,10 +4,17 @@ import { EyeIcon, EyeSlashIcon, KeyIcon, ShieldCheckIcon, XIcon } from '@phospho
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Segmented } from '@/components/ui/segmented'
+import { Select } from '@/components/ui/select'
 
 import { useKeyStore } from '@/stores/key'
 import { ProviderSchema, TemperatureSchema } from '@/schema/ask'
-import { mAppOrigin, mMaxTemperature, mProviderLabels } from '@/constants/provider'
+import {
+  mAppOrigin,
+  mCustomModel,
+  mMaxTemperature,
+  mModelOptions,
+  mProviderLabels,
+} from '@/constants/provider'
 
 const mProviderOptions = ProviderSchema.options.map((option) => ({ value: option, label: mProviderLabels[option] }))
 
@@ -24,8 +31,22 @@ export const KeyPanel = () => {
   const setOllamaUrl = useKeyStore((state) => state.setOllamaUrl)
   const clear = useKeyStore((state) => state.clear)
   const [visible, setVisible] = useState(false)
+  const [custom, setCustom] = useState(false)
+  const models = mModelOptions[provider]
+  const isCustom = custom || !models.includes(model)
   const isLocal = provider === 'ollama'
   const maxTemperature = mMaxTemperature[provider]
+
+  const handleModel = (event: ChangeEvent<HTMLSelectElement>) => {
+    const value = event.target.value
+    setCustom(value === mCustomModel)
+    if (value !== mCustomModel) setModel(value)
+  }
+
+  const handleProvider = (next: typeof provider) => {
+    setCustom(false)
+    setProvider(next)
+  }
 
   const toggleVisible = () => setVisible((current) => !current)
 
@@ -41,10 +62,17 @@ export const KeyPanel = () => {
           <KeyIcon weight="fill" className="size-5 text-label-2" />
           {isLocal ? 'Your local model' : 'Your API key'}
         </h2>
-        <Segmented label="Provider" value={provider} options={mProviderOptions} onChange={setProvider} />
+        <Segmented label="Provider" value={provider} options={mProviderOptions} onChange={handleProvider} />
       </div>
       <div className="grid gap-3 sm:grid-cols-4">
-        <Input label="Model" value={model} onChange={(event) => setModel(event.target.value)} spellCheck={false} />
+        <Select label="Model" value={isCustom ? mCustomModel : model} onChange={handleModel}>
+          {models.map((option) => (
+            <option key={option} value={option}>
+              {option}
+            </option>
+          ))}
+          <option value={mCustomModel}>Custom…</option>
+        </Select>
         <Input
           label={`Temperature (0 to ${maxTemperature})`}
           type="number"
@@ -81,7 +109,7 @@ export const KeyPanel = () => {
                 type="button"
                 onClick={toggleVisible}
                 aria-label={visible ? 'Hide key' : 'Show key'}
-                className="absolute right-1 bottom-1 grid size-8 place-items-center rounded-lg text-label-2 hover:text-label focus-visible:outline-2 focus-visible:outline-accent"
+                className="absolute right-1 bottom-1 grid size-8 place-items-center rounded-lg text-label-2 hover:text-label focus-visible:outline-2 focus-visible:outline-ring"
               >
                 {visible ? <EyeSlashIcon className="size-4" /> : <EyeIcon className="size-4" />}
               </button>
@@ -93,6 +121,17 @@ export const KeyPanel = () => {
           </div>
         )}
       </div>
+      {isCustom ? (
+        <Input
+          label="Custom model ID"
+          value={model}
+          onChange={(event) => setModel(event.target.value)}
+          placeholder={isLocal ? 'Any model you have pulled, e.g. mistral:7b' : `Any ${mProviderLabels[provider]} model ID`}
+          spellCheck={false}
+          autoFocus
+          wrapperClassName="sm:max-w-sm"
+        />
+      ) : null}
       {isLocal ? (
         <div className="flex flex-col gap-2 text-[13px] text-label-2">
           <p className="flex gap-2">
